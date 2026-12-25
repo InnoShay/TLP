@@ -127,7 +127,7 @@
       "focus": [
        "table.api_keys"
       ],
-      "caption": "They make a key. Requests carrying it are logged with their latency.",
+      "caption": "They make a key. Claims checked with it are logged with their latency.",
       "notes": "",
       "packets": []
      }
@@ -306,7 +306,7 @@
        "svc.analyzer"
       ],
       "caption": "If Gemini fails, shared words decide the stance.",
-      "notes": "The fallback is in evidence_analyzer.py.",
+      "notes": "The fallback lives in the stance analyser.",
       "packets": []
      },
      {
@@ -352,7 +352,7 @@
    {
     "title": "Shipping",
     "question": "How does a change reach readers?",
-    "answer": "Hosts deploy the code; no tests stand between a change and readers.",
+    "answer": "Hosts deploy the API and site; the extension is zipped by hand. No tests stand in the way.",
     "steps": [
      {
       "view": "deployment",
@@ -369,7 +369,7 @@
       "focus": [
        "host.vercel"
       ],
-      "caption": "Nothing checks a change automatically before it goes live.",
+      "caption": "No tests or CI workflow check a change before it goes live.",
       "notes": "",
       "packets": []
      },

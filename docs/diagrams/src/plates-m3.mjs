@@ -40,7 +40,7 @@ const claims = table(
   [
     row('site.status', 'Live uptime, latency and 90-day history', 'Status page', 'Fixed text; nothing is measured'),
     row('site.docs', 'A /v1 API with batch and webhooks', 'Site and Studio docs', 'Routes live under /api; no batch or webhooks'),
-    plain('Cryptographically signed results', 'Site', 'Nothing is signed'),
+    plain('Cryptographically signed results', 'Site', 'Results are not signed'),
     plain('Every claim in a text is verified', 'Site', 'Only the first claim is checked'),
     plain('Label bands 0.85, 0.70, 0.50, 0.30', 'Site', 'The bands are 0.80, 0.60, 0.40, 0.20'),
     row('site.extension', 'Extension settings, key, history, shortcuts', 'Extension page', 'None of these exist'),
@@ -51,7 +51,7 @@ const claims = table(
   ],
 );
 
-const OUT = [['x.gemini', 'claim and excerpts'], ['x.ddg', 'first eight words'], ['x.wikipedia', 'the claim'], ['x.factcheck', 'the claim'], ['x.appid', 'sign-in code'], ['x.stt', 'audio'], ['x.tts', 'reasoning text'], ['x.nlu', 'claim text']];
+const OUT = [['x.gemini', 'text and excerpts'], ['x.ddg', 'first eight words'], ['x.wikipedia', 'the claim'], ['x.factcheck', 'the claim'], ['x.appid', 'sign-in code'], ['x.stt', 'audio'], ['x.tts', 'reasoning text'], ['x.nlu', 'claim text']];
 const context = graph([
   n('person.reader', 40, 190, 120, 130), n('person.developer', 40, 450, 120, 130),
   n('app.api', 480, 20, 300, 720),
@@ -115,14 +115,14 @@ const failures = table(
   { rowH: 72 },
 );
 
-const INT = [['x.gemini', 'Claim and excerpts', 'Splits claims and judges stance', 'Falls back to simple rules'], ['x.ddg', 'First eight words', 'News and web results', 'No results from it'], ['x.wikipedia', 'The claim', 'Snippets and one summary', 'No results from it'], ['x.factcheck', 'The claim, no key', 'Published ratings', 'Silently ignored'], ['x.appid', 'Sign-in code', 'Signs developers in', 'Sign-in returns an error'], ['x.stt', 'Recorded audio', 'Transcribes the microphone', 'The request fails'], ['x.tts', 'Reasoning text', 'Reads it aloud', 'The request fails'], ['x.nlu', 'Claim text', 'Sentiment and entities', 'Empty insights with a message']];
+const INT = [['x.gemini', 'Whole text, excerpts', 'Splits claims and judges stance', 'Falls back to simple rules'], ['x.ddg', 'First eight words', 'News and web results', 'No results from it'], ['x.wikipedia', 'The claim', 'Snippets and one summary', 'No results from it'], ['x.factcheck', 'The claim, no key', 'Meant for published ratings', 'Silently ignored'], ['x.appid', 'Sign-in code', 'Signs developers in', 'Sign-in returns an error'], ['x.stt', 'Recorded audio', 'Transcribes the microphone', 'The request fails'], ['x.tts', 'Reasoning text', 'Reads it aloud', 'The request fails'], ['x.nlu', 'Claim text', 'Tone, keywords, entities', 'Empty insights with a message']];
 const integrations = table(
   [{ w: 300, label: 'Service' }, { w: 280, label: 'Sent' }, { w: 420, label: 'Used for' }, { w: 400, label: 'When it is down' }],
   INT.map(([el, ...c]) => ({ el, cells: ['@name', ...c] })),
   { rowH: 74 },
 );
 
-const EP = [['get.root', 'GET /', 'Names the service'], ['get.health', 'GET /health', 'Answers healthy'], ['post.verify', 'POST /api/verify', 'Text in; score and evidence out'], ['get.history', 'GET /api/history', 'Recent verifications'], ['get.auth.appid.login', 'GET /api/auth/appid/login', 'Redirects to IBM App ID'], ['get.auth.appid.callback', 'GET /api/auth/appid/callback', 'Finishes sign-in'], ['post.auth.signup', 'POST /api/auth/signup', 'Email account; no client calls it'], ['post.auth.login', 'POST /api/auth/login', 'Password to token; no client calls it'], ['get.auth.keys', 'GET /api/auth/keys', 'Your keys with usage'], ['post.auth.keys', 'POST /api/auth/keys', 'New key'], ['delete.auth.keys.key_id', 'DELETE /api/auth/keys/{id}', 'Removes key and logs'], ['post.auth.keys.key_id.regenerate', 'POST /api/auth/keys/{id}/regenerate', 'Replaces the key string'], ['get.auth.logs', 'GET /api/auth/logs', 'Last 50 log rows'], ['post.speech.stt', 'POST /api/speech/stt', 'Audio to transcript'], ['post.speech.tts', 'POST /api/speech/tts', 'Text to audio'], ['post.nlu.analyze', 'POST /api/nlu/analyze', 'Language reading']];
+const EP = [['get.root', 'GET /', 'Names the service'], ['get.health', 'GET /api/health', 'Answers healthy'], ['post.verify', 'POST /api/verify', 'Text in; score and evidence out'], ['get.history', 'GET /api/history', 'Recent verifications'], ['get.auth.appid.login', 'GET /api/auth/appid/login', 'Redirects to IBM App ID'], ['get.auth.appid.callback', 'GET /api/auth/appid/callback', 'Finishes sign-in'], ['post.auth.signup', 'POST /api/auth/signup', 'Email account; no client calls it'], ['post.auth.login', 'POST /api/auth/login', 'Password to token; no client calls it'], ['get.auth.keys', 'GET /api/auth/keys', 'Your keys with usage'], ['post.auth.keys', 'POST /api/auth/keys', 'New key'], ['delete.auth.keys.key_id', 'DELETE /api/auth/keys/{id}', 'Removes key and logs'], ['post.auth.keys.key_id.regenerate', 'POST /api/auth/keys/{id}/regenerate', 'Replaces the key string'], ['get.auth.logs', 'GET /api/auth/logs', 'Last 50 log rows'], ['post.speech.stt', 'POST /api/speech/stt', 'Audio to transcript'], ['post.speech.tts', 'POST /api/speech/tts', 'Text to audio'], ['post.nlu.analyze', 'POST /api/nlu/analyze', 'Language reading']];
 const endpoints = table(
   [{ w: 560, label: 'Route', mono: true }, { w: 840, label: 'What it does' }],
   EP.map(([id, route, does]) => row(`ep.${id}`, route, does)),
@@ -133,7 +133,7 @@ const lifecycle = table(
   [{ w: 360, label: 'Copy' }, { w: 560, label: 'What it holds' }, { w: 480, label: 'How long it lives' }],
   [
     row('store.cache', 'Result cache', 'The whole response, found by a hash of the lower-cased text', 'One hour'),
-    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'Kept'),
+    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'While the file lasts; no persistent disk is declared'),
     row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept'),
     row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until the next one replaces it'),
   ],
@@ -153,7 +153,7 @@ const quality = table(
 
 const release = graph([
   note('commit', 40, 310, 260, 'A merge to main', 'No workflow runs checks'),
-  n('host.render', 520, 160, 300, 110, { sub: 'Builds and starts the API' }), n('host.vercel', 520, 480, 300, 110, { sub: 'Builds site and Studio' }),
+  n('host.render', 520, 160, 300, 110, { sub: 'Builds and starts the API' }), n('host.vercel', 520, 480, 300, 110, { sub: 'Builds the site; serves a copied Studio' }),
   n('app.api', 1060, 160, 320, 110), n('app.site', 1060, 480, 320, 110),
 ], [
   ['commit', 'host.render', 'deploy (assumed)', 'event', { sides: 'rl', mid: 420, at: [420, 200] }],
@@ -177,7 +177,7 @@ const er = graph([
   ['table.api_keys', 'table.api_logs', 'has many', 'request', { sides: 'rl', to: -10 }],
 ]);
 
-const DOUT = [['x.gemini', 'claim and excerpts'], ['x.ddg', 'first eight words'], ['x.wikipedia', 'the claim'], ['x.factcheck', 'the claim']];
+const DOUT = [['x.gemini', 'text and excerpts'], ['x.ddg', 'first eight words'], ['x.wikipedia', 'the claim'], ['x.factcheck', 'the claim']];
 const dataflow = graph([
   n('person.reader', 20, 180, 110, 130),
   n('app.extension', 250, 160, 220, 110, { sub: '' }), n('store.browser', 250, 440, 220, 90),
@@ -189,7 +189,7 @@ const dataflow = graph([
   ['app.extension', 'store.browser', 'text, address, title', 'write', { sides: 'bt', at: [360, 360] }],
   ['app.extension', 'app.api', 'text, address', 'request', { sides: 'rl', to: -10, at: [580, 196] }],
   ...DOUT.map(([id, what], i) => ['app.api', id, what, 'request', { sides: 'rl', fo: 76 + i * 100 - 225, at: [1050, 57 + i * 100] }]),
-  ['app.api', 'store.sqlite', 'claim, verdict', 'write', { sides: 'bt', fo: -70, mid: 500, at: [660, 555] }],
+  ['app.api', 'store.sqlite', 'claim, evidence', 'write', { sides: 'bt', fo: -70, mid: 500, at: [660, 555] }],
   ['app.api', 'store.cache', 'response', 'write', { sides: 'bt', fo: 10, mid: 530, at: [900, 562] }],
   ['app.api', 'store.cloudant', 'result copy', 'write', { sides: 'bt', fo: 80, mid: 470, at: [1185, 520] }],
 ]);

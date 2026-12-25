@@ -68,7 +68,7 @@ if (overlay) {
   const share = outputs['shareable.html'];
   const files = [...new Set(model.elements.flatMap((e) => e.evidence.map((v) => v.file)))];
   const body = share.replace(/url\(data:[^)]*\)/g, '');
-  const leaked = [...files.filter((f) => body.includes(f)), ...(body.match(/\b(backend|extension|platform|landing)\/[\w./*-]+\.\w+/g) ?? [])];
+  const leaked = [...files.filter((f) => body.includes(f)), ...(body.match(/\b(backend|extension|platform|landing)\/[\w./*-]+\.\w+/g) ?? []), ...(body.match(/\b[a-z_][\w*-]*\.(py|tsx?|ya?ml|json|css)\b/g) ?? [])];
   if (leaked.length) { console.log(`shareable edition names files: ${leaked.join(', ')}`); process.exit(1); }
   if (stale.length) { console.log(`STALE: ${stale.join(', ')}. Run the build.`); process.exit(1); }
   console.log(`BUILD OK: ${Object.keys(plates).length} plates laid out, ${stories.length} stories, ${Math.round(outputs['index.html'].length / 1024)} kB`);

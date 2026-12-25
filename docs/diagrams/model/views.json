@@ -98,7 +98,7 @@
   "id": "context",
   "group": "High-level design",
   "form": "radial",
-  "title": "Eight outside services stand around one API",
+  "title": "Eight outside services, and an optional copy store",
   "question": "Who and what surrounds it?",
   "priority": "essential",
   "members": [
