@@ -1,0 +1,664 @@
+[
+ {
+  "key": "container:backend",
+  "files": [
+   "docker-compose.yml"
+  ]
+ },
+ {
+  "key": "container:frontend",
+  "files": [
+   "docker-compose.yml"
+  ]
+ },
+ {
+  "key": "dep:npm/@radix-ui/react-dialog",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/@radix-ui/react-tooltip",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/clsx",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/framer-motion",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/lucide-react",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/next",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/react",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/react-dom",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:npm/tailwind-merge",
+  "files": [
+   "landing/package.json"
+  ]
+ },
+ {
+  "key": "dep:py/aiosqlite",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/bcrypt",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/duckduckgo-search",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/fastapi",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/google-generativeai",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/httpx",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/ibm-cloud-sdk-core",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/ibm-watson",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/ibmcloudant",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/passlib",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/pydantic",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/pyjwt",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/python-dotenv",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/python-multipart",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/redis",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/sqlalchemy",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "dep:py/uvicorn",
+  "files": [
+   "backend/requirements.txt"
+  ]
+ },
+ {
+  "key": "env:ADMIN_EMAILS",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:DATABASE_URL",
+  "files": [
+   "backend/config.py"
+  ]
+ },
+ {
+  "key": "env:FRONTEND_URL",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:GEMINI_API_KEY",
+  "files": [
+   "backend/config.py",
+   "render.yaml"
+  ]
+ },
+ {
+  "key": "env:IBM_APPID_CLIENT_ID",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:IBM_APPID_OAUTH_SERVER_URL",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:IBM_APPID_SECRET",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:IBM_APPID_TENANT_ID",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:IBM_CLOUDANT_APIKEY",
+  "files": [
+   "backend/.env.example",
+   "backend/services/cloudant_db.py"
+  ]
+ },
+ {
+  "key": "env:IBM_CLOUDANT_URL",
+  "files": [
+   "backend/.env.example",
+   "backend/services/cloudant_db.py"
+  ]
+ },
+ {
+  "key": "env:IBM_NLU_API_KEY",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/nlu.py"
+  ]
+ },
+ {
+  "key": "env:IBM_NLU_URL",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/nlu.py"
+  ]
+ },
+ {
+  "key": "env:IBM_STT_API_KEY",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/speech.py"
+  ]
+ },
+ {
+  "key": "env:IBM_STT_URL",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/speech.py"
+  ]
+ },
+ {
+  "key": "env:IBM_TTS_API_KEY",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/speech.py"
+  ]
+ },
+ {
+  "key": "env:IBM_TTS_URL",
+  "files": [
+   "backend/.env.example",
+   "backend/routers/speech.py"
+  ]
+ },
+ {
+  "key": "env:JWT_SECRET",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "env:PORT",
+  "files": [
+   "backend/.env.example",
+   "backend/config.py"
+  ]
+ },
+ {
+  "key": "env:PYTHON_VERSION",
+  "files": [
+   "render.yaml"
+  ]
+ },
+ {
+  "key": "env:REDIS_URL",
+  "files": [
+   "backend/config.py"
+  ]
+ },
+ {
+  "key": "host:api.credify.dev",
+  "files": [
+   "landing/src/app/docs/page.tsx"
+  ]
+ },
+ {
+  "key": "host:credify-tlp.vercel.app",
+  "files": [
+   "landing/src/app/layout.tsx"
+  ]
+ },
+ {
+  "key": "host:credify.dev",
+  "files": [
+   "landing/src/components/nav/Nav.tsx"
+  ]
+ },
+ {
+  "key": "host:docs.credify.dev",
+  "files": [
+   "landing/src/components/nav/Nav.tsx"
+  ]
+ },
+ {
+  "key": "host:en.wikipedia.org",
+  "files": [
+   "backend/services/source_aggregator.py"
+  ]
+ },
+ {
+  "key": "host:factchecktools.googleapis.com",
+  "files": [
+   "backend/services/source_aggregator.py"
+  ]
+ },
+ {
+  "key": "host:fonts.googleapis.com",
+  "files": [
+   "extension/content.js"
+  ]
+ },
+ {
+  "key": "host:github.com",
+  "files": [
+   "backend/services/source_aggregator.py",
+   "landing/src/app/docs/page.tsx",
+   "landing/src/app/extension/page.tsx",
+   "landing/src/components/footer/Footer.tsx"
+  ]
+ },
+ {
+  "key": "host:localhost",
+  "files": [
+   "backend/main.py",
+   "backend/routers/auth.py",
+   "landing/public/platform/app.js",
+   "platform/app.js"
+  ]
+ },
+ {
+  "key": "host:nasa.gov",
+  "files": [
+   "landing/src/app/docs/page.tsx"
+  ]
+ },
+ {
+  "key": "host:studio.credify.dev",
+  "files": [
+   "landing/src/components/nav/Nav.tsx"
+  ]
+ },
+ {
+  "key": "host:tlp-bvdp.onrender.com",
+  "files": [
+   "extension/background.js",
+   "extension/content.js",
+   "extension/popup.js",
+   "landing/public/platform/app.js",
+   "platform/app.js"
+  ]
+ },
+ {
+  "key": "host:www.w3.org",
+  "files": [
+   "landing/src/components/hero/Hero.tsx"
+  ]
+ },
+ {
+  "key": "overlay:showErrorTooltip",
+  "files": [
+   "extension/content.js"
+  ]
+ },
+ {
+  "key": "overlay:showFloatingResult",
+  "files": [
+   "extension/content.js"
+  ]
+ },
+ {
+  "key": "overlay:showLoadingTooltip",
+  "files": [
+   "extension/content.js"
+  ]
+ },
+ {
+  "key": "overlay:showSidebar",
+  "files": [
+   "extension/content.js"
+  ]
+ },
+ {
+  "key": "permission:activeTab",
+  "files": [
+   "extension/manifest.json"
+  ]
+ },
+ {
+  "key": "permission:content:<all_urls>",
+  "files": [
+   "extension/manifest.json"
+  ]
+ },
+ {
+  "key": "permission:contextMenus",
+  "files": [
+   "extension/manifest.json"
+  ]
+ },
+ {
+  "key": "permission:https://tlp-bvdp.onrender.com/*",
+  "files": [
+   "extension/manifest.json"
+  ]
+ },
+ {
+  "key": "permission:storage",
+  "files": [
+   "extension/manifest.json"
+  ]
+ },
+ {
+  "key": "route:DELETE /api/auth/keys/{key_id}",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:GET /",
+  "files": [
+   "backend/main.py"
+  ]
+ },
+ {
+  "key": "route:GET /api/auth/appid/callback",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:GET /api/auth/appid/login",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:GET /api/auth/keys",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:GET /api/auth/logs",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:GET /api/health",
+  "files": [
+   "backend/routers/verify.py"
+  ]
+ },
+ {
+  "key": "route:GET /api/history",
+  "files": [
+   "backend/routers/verify.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/auth/keys",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/auth/keys/{key_id}/regenerate",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/auth/login",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/auth/signup",
+  "files": [
+   "backend/routers/auth.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/nlu/analyze",
+  "files": [
+   "backend/routers/nlu.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/speech/stt",
+  "files": [
+   "backend/routers/speech.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/speech/tts",
+  "files": [
+   "backend/routers/speech.py"
+  ]
+ },
+ {
+  "key": "route:POST /api/verify",
+  "files": [
+   "backend/routers/verify.py"
+  ]
+ },
+ {
+  "key": "screen:extension:popup",
+  "files": [
+   "extension/manifest.json"
+  ]
+ },
+ {
+  "key": "screen:site:/",
+  "files": [
+   "landing/src/app/page.tsx"
+  ]
+ },
+ {
+  "key": "screen:site:/docs",
+  "files": [
+   "landing/src/app/docs/page.tsx"
+  ]
+ },
+ {
+  "key": "screen:site:/extension",
+  "files": [
+   "landing/src/app/extension/page.tsx"
+  ]
+ },
+ {
+  "key": "screen:site:/status",
+  "files": [
+   "landing/src/app/status/page.tsx"
+  ]
+ },
+ {
+  "key": "screen:studio:analytics",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "screen:studio:apikeys",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "screen:studio:auth",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "screen:studio:docs",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "screen:studio:logs",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "screen:studio:playground",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "screen:studio:settings",
+  "files": [
+   "platform/index.html"
+  ]
+ },
+ {
+  "key": "service:credify-api",
+  "files": [
+   "render.yaml"
+  ]
+ },
+ {
+  "key": "store:cloudant/credify_verifications",
+  "files": [
+   "backend/services/cloudant_db.py"
+  ]
+ },
+ {
+  "key": "table:api_keys",
+  "files": [
+   "backend/database.py"
+  ]
+ },
+ {
+  "key": "table:api_logs",
+  "files": [
+   "backend/database.py"
+  ]
+ },
+ {
+  "key": "table:claims",
+  "files": [
+   "backend/database.py"
+  ]
+ },
+ {
+  "key": "table:evidence",
+  "files": [
+   "backend/database.py"
+  ]
+ },
+ {
+  "key": "table:users",
+  "files": [
+   "backend/database.py"
+  ]
+ },
+ {
+  "key": "table:verifications",
+  "files": [
+   "backend/database.py"
+  ]
+ }
+]

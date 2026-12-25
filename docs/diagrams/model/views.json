@@ -1,0 +1,508 @@
+[
+ {
+  "id": "overview",
+  "group": "Product",
+  "form": "overview",
+  "title": "One sentence goes in; a weighed verdict comes back",
+  "question": "What is Credify?",
+  "priority": "essential",
+  "members": [
+   "person.reader",
+   "person.developer",
+   "app.extension",
+   "app.api",
+   "app.studio",
+   "app.site"
+  ]
+ },
+ {
+  "id": "journey",
+  "group": "Product",
+  "form": "journey",
+  "title": "A reader never leaves the page to check a sentence",
+  "question": "What is it like to use?",
+  "priority": "essential",
+  "members": [
+   "person.reader",
+   "ext.loading",
+   "ext.result",
+   "ext.sidebar",
+   "ext.error"
+  ]
+ },
+ {
+  "id": "screens",
+  "group": "Product",
+  "form": "tree",
+  "title": "Three surfaces, seventeen places to look",
+  "question": "What screens exist?",
+  "priority": "essential",
+  "members": [
+   "app.site",
+   "site.home",
+   "site.docs",
+   "site.extension",
+   "site.status",
+   "site.nav",
+   "app.studio",
+   "studio.auth",
+   "studio.apikeys",
+   "studio.playground",
+   "studio.logs",
+   "studio.analytics",
+   "studio.docs",
+   "studio.settings",
+   "ext.popup",
+   "ext.details",
+   "ext.loading",
+   "ext.result",
+   "ext.sidebar",
+   "ext.error",
+   "studio.session",
+   "role.admin"
+  ]
+ },
+ {
+  "id": "wireframes",
+  "group": "Product",
+  "form": "wireframe",
+  "title": "The verdict grows from a tooltip to a ledger of sources",
+  "question": "What does the reader see?",
+  "priority": "supporting",
+  "members": [
+   "ext.popup",
+   "ext.details",
+   "ext.loading",
+   "ext.result",
+   "ext.sidebar",
+   "ext.error"
+  ]
+ },
+ {
+  "id": "claims",
+  "group": "Product",
+  "form": "matrix",
+  "title": "The site promises more than the code does",
+  "question": "Which claims does the code support?",
+  "priority": "essential",
+  "members": [
+   "site.docs",
+   "site.extension",
+   "site.status",
+   "studio.analytics",
+   "studio.docs",
+   "studio.settings"
+  ]
+ },
+ {
+  "id": "context",
+  "group": "High-level design",
+  "form": "radial",
+  "title": "Eight outside services stand around one API",
+  "question": "Who and what surrounds it?",
+  "priority": "essential",
+  "members": [
+   "person.reader",
+   "person.developer",
+   "app.api",
+   "x.gemini",
+   "x.ddg",
+   "x.wikipedia",
+   "x.factcheck",
+   "x.appid",
+   "x.stt",
+   "x.tts",
+   "x.nlu"
+  ]
+ },
+ {
+  "id": "containers",
+  "group": "High-level design",
+  "form": "graph",
+  "title": "Three front doors share one engine",
+  "question": "What is inside what?",
+  "priority": "essential",
+  "members": [
+   "person.reader",
+   "person.developer",
+   "app.extension",
+   "app.studio",
+   "app.site",
+   "app.api",
+   "store.sqlite",
+   "store.cache",
+   "store.cloudant",
+   "store.browser",
+   "x.gemini",
+   "x.ddg",
+   "x.wikipedia",
+   "x.factcheck",
+   "x.appid",
+   "x.stt",
+   "x.tts",
+   "x.nlu"
+  ]
+ },
+ {
+  "id": "deployment",
+  "group": "High-level design",
+  "form": "graph",
+  "title": "The API runs on Render; the site runs on Vercel",
+  "question": "Where does it run?",
+  "priority": "essential",
+  "members": [
+   "host.render",
+   "host.vercel",
+   "env.compose",
+   "app.api",
+   "app.site",
+   "app.studio",
+   "store.sqlite"
+  ]
+ },
+ {
+  "id": "backend",
+  "group": "Low-level design",
+  "form": "graph",
+  "title": "One router conducts seven collaborators",
+  "question": "How is the API built?",
+  "priority": "essential",
+  "members": [
+   "api.router.verify",
+   "api.router.auth",
+   "api.router.speech",
+   "api.router.nlu",
+   "svc.apikey",
+   "svc.cache",
+   "svc.extractor",
+   "svc.aggregator",
+   "svc.analyzer",
+   "svc.consensus",
+   "svc.cloudant"
+  ]
+ },
+ {
+  "id": "domain",
+  "group": "Low-level design",
+  "form": "class",
+  "title": "A claim gathers evidence, and evidence makes a score",
+  "question": "What are the core types?",
+  "priority": "supporting",
+  "members": [
+   "table.claims",
+   "table.verifications",
+   "table.evidence"
+  ]
+ },
+ {
+  "id": "weights",
+  "group": "Low-level design",
+  "form": "balance",
+  "title": "Where a source comes from decides how much it counts",
+  "question": "How are sources weighed?",
+  "priority": "essential",
+  "members": [
+   "svc.aggregator",
+   "svc.analyzer",
+   "svc.consensus"
+  ]
+ },
+ {
+  "id": "score",
+  "group": "Low-level design",
+  "form": "decision",
+  "title": "The score is an average, then a ceiling, then a two percent haircut",
+  "question": "How is the number computed?",
+  "priority": "essential",
+  "members": [
+   "svc.consensus"
+  ]
+ },
+ {
+  "id": "heartbeat",
+  "group": "Behaviour",
+  "form": "sequence",
+  "title": "A sentence is split, searched, judged and weighed",
+  "question": "What happens on Verify?",
+  "priority": "essential",
+  "members": [
+   "ext.content",
+   "ext.background",
+   "api.router.verify",
+   "svc.cache",
+   "svc.extractor",
+   "svc.aggregator",
+   "svc.analyzer",
+   "svc.consensus",
+   "store.sqlite",
+   "store.cache",
+   "store.cloudant",
+   "x.gemini",
+   "x.ddg",
+   "x.wikipedia",
+   "x.factcheck"
+  ]
+ },
+ {
+  "id": "swimlane",
+  "group": "Behaviour",
+  "form": "swimlane",
+  "title": "The reader waits while eight steps run in order",
+  "question": "Who does what?",
+  "priority": "supporting",
+  "members": [
+   "person.reader",
+   "app.extension",
+   "app.api",
+   "x.gemini",
+   "x.ddg"
+  ]
+ },
+ {
+  "id": "failures",
+  "group": "Behaviour",
+  "form": "decision",
+  "title": "When Gemini is down, shared words stand in for judgment",
+  "question": "What happens when something fails?",
+  "priority": "essential",
+  "members": [
+   "svc.extractor",
+   "svc.analyzer",
+   "svc.aggregator",
+   "svc.cache",
+   "svc.cloudant",
+   "store.sqlite",
+   "store.cloudant",
+   "ext.error"
+  ]
+ },
+ {
+  "id": "popup",
+  "group": "Behaviour",
+  "form": "sequence",
+  "title": "The popup skips the service worker and calls the API itself",
+  "question": "How does the popup verify?",
+  "priority": "supporting",
+  "members": [
+   "ext.popup",
+   "api.router.verify",
+   "api.router.speech",
+   "x.tts",
+   "store.browser"
+  ]
+ },
+ {
+  "id": "playground",
+  "group": "Behaviour",
+  "form": "sequence",
+  "title": "Studio runs the verdict and the language reading side by side",
+  "question": "What does the Playground do?",
+  "priority": "essential",
+  "members": [
+   "studio.playground",
+   "app.api",
+   "api.router.nlu",
+   "x.nlu",
+   "x.stt",
+   "x.tts",
+   "studio.logs"
+  ]
+ },
+ {
+  "id": "signin",
+  "group": "Behaviour",
+  "form": "sequence",
+  "title": "IBM App ID proves who you are; the API issues its own week-long token",
+  "question": "How does sign-in work?",
+  "priority": "essential",
+  "members": [
+   "studio.auth",
+   "api.router.auth",
+   "x.appid",
+   "table.users",
+   "ep.get.auth.appid.login",
+   "ep.get.auth.appid.callback"
+  ]
+ },
+ {
+  "id": "apikey",
+  "group": "Behaviour",
+  "form": "state",
+  "title": "A key is active until it is replaced or deleted",
+  "question": "What states does a key pass through?",
+  "priority": "essential",
+  "members": [
+   "table.api_keys",
+   "ep.post.auth.keys",
+   "ep.post.auth.keys.key_id.regenerate",
+   "ep.delete.auth.keys.key_id"
+  ]
+ },
+ {
+  "id": "er",
+  "group": "Data",
+  "form": "er",
+  "title": "Six tables hold the record",
+  "question": "What is stored?",
+  "priority": "essential",
+  "members": [
+   "table.claims",
+   "table.verifications",
+   "table.evidence",
+   "table.users",
+   "table.api_keys",
+   "table.api_logs",
+   "store.sqlite"
+  ]
+ },
+ {
+  "id": "dataflow",
+  "group": "Data",
+  "form": "dataflow",
+  "title": "The selected sentence reaches four search and model services",
+  "question": "Where does data go?",
+  "priority": "essential",
+  "members": [
+   "person.reader",
+   "app.extension",
+   "store.browser",
+   "app.api",
+   "store.sqlite",
+   "store.cache",
+   "store.cloudant",
+   "x.gemini",
+   "x.ddg",
+   "x.wikipedia",
+   "x.factcheck"
+  ]
+ },
+ {
+  "id": "lifecycle",
+  "group": "Data",
+  "form": "timeline",
+  "title": "Cached answers expire in an hour",
+  "question": "How long is data kept?",
+  "priority": "supporting",
+  "members": [
+   "store.cache",
+   "store.sqlite",
+   "store.cloudant",
+   "store.browser"
+  ]
+ },
+ {
+  "id": "endpoints",
+  "group": "API",
+  "form": "table",
+  "title": "Sixteen routes, one of which is the product",
+  "question": "What does the API offer?",
+  "priority": "essential",
+  "members": [
+   "ep.get.root",
+   "ep.get.health",
+   "ep.post.verify",
+   "ep.get.history",
+   "ep.get.auth.appid.login",
+   "ep.get.auth.appid.callback",
+   "ep.post.auth.signup",
+   "ep.post.auth.login",
+   "ep.get.auth.keys",
+   "ep.post.auth.keys",
+   "ep.delete.auth.keys.key_id",
+   "ep.post.auth.keys.key_id.regenerate",
+   "ep.get.auth.logs",
+   "ep.post.speech.stt",
+   "ep.post.speech.tts",
+   "ep.post.nlu.analyze"
+  ]
+ },
+ {
+  "id": "integrations",
+  "group": "API",
+  "form": "table",
+  "title": "Each outside service can fail on its own",
+  "question": "What is sent, received and lost?",
+  "priority": "essential",
+  "members": [
+   "x.gemini",
+   "x.ddg",
+   "x.wikipedia",
+   "x.factcheck",
+   "x.appid",
+   "x.stt",
+   "x.tts",
+   "x.nlu"
+  ]
+ },
+ {
+  "id": "environments",
+  "group": "Operations",
+  "form": "table",
+  "title": "Configuration lives in environment names",
+  "question": "What must be configured?",
+  "priority": "supporting",
+  "members": [
+   "env.compose",
+   "host.render",
+   "host.vercel",
+   "app.api"
+  ]
+ },
+ {
+  "id": "release",
+  "group": "Operations",
+  "form": "graph",
+  "title": "No tests run between a change and its release",
+  "question": "How does code ship?",
+  "priority": "essential",
+  "members": [
+   "host.render",
+   "host.vercel",
+   "app.api",
+   "app.site"
+  ]
+ },
+ {
+  "id": "quality",
+  "group": "Quality and team",
+  "form": "matrix",
+  "title": "No automated tests guard any part",
+  "question": "What is tested?",
+  "priority": "essential",
+  "members": [
+   "app.api",
+   "app.site",
+   "app.studio",
+   "app.extension"
+  ]
+ },
+ {
+  "id": "repo",
+  "group": "Quality and team",
+  "form": "treemap",
+  "title": "Most first-party code is the site and the Studio",
+  "question": "Where is the code?",
+  "priority": "supporting",
+  "members": [
+   "app.api",
+   "app.site",
+   "app.studio",
+   "app.extension",
+   "lib.site"
+  ]
+ },
+ {
+  "id": "history",
+  "group": "Quality and team",
+  "form": "timeline",
+  "title": "The product was built in four bursts",
+  "question": "How did it grow?",
+  "priority": "supporting",
+  "members": [
+   "app.api",
+   "app.extension",
+   "app.site",
+   "app.studio"
+  ]
+ }
+]
