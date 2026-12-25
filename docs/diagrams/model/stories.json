@@ -521,7 +521,7 @@
        "ext.loading",
        "ext.error"
       ],
-      "caption": "If something is down you see an error; without its language model it only matches words.",
+      "caption": "If the service cannot be reached, you see an error. Without its language model, it only matches words.",
       "notes": "",
       "packets": []
      }
@@ -612,7 +612,7 @@
       "mark": [
        "r.core"
       ],
-      "caption": "Put your own model key in the API's local environment file, then run docker compose up.",
+      "caption": "Put your own model key in the API's local environment file, then start the API from the backend folder with uvicorn.",
       "file": "backend/.env",
       "notes": "",
       "packets": []
@@ -987,7 +987,7 @@
    {
     "title": "What leaves",
     "question": "What is sent outside?",
-    "answer": "The words being checked, and audio or text for speech and language.",
+    "answer": "The words being checked, audio or text for speech and language, and a result copy to Cloudant if set up.",
     "steps": [
      {
       "view": "dataflow",
