@@ -532,7 +532,7 @@
    {
     "title": "The map",
     "question": "Where do I start?",
-    "answer": "backend/routers/verify.py.",
+    "answer": "At the verify router, then the score.",
     "steps": [
      {
       "view": "repo",
@@ -557,7 +557,7 @@
       "focus": [
        "api.router.verify"
       ],
-      "caption": "Read verify_claim in backend/routers/verify.py from top to bottom.",
+      "caption": "Read verify_claim in the verify router from top to bottom.",
       "notes": "",
       "packets": []
      }
@@ -566,14 +566,14 @@
    {
     "title": "The score",
     "question": "Where is the logic?",
-    "answer": "config.py and services/consensus.py.",
+    "answer": "In the settings and the consensus service.",
     "steps": [
      {
       "view": "weights",
       "focus": [
        "svc.consensus"
       ],
-      "caption": "Weights and thresholds are constants in backend/config.py.",
+      "caption": "Weights and thresholds are constants in the settings.",
       "notes": "",
       "packets": []
      },
@@ -582,7 +582,7 @@
       "focus": [
        "svc.consensus"
       ],
-      "caption": "The formula is calculate_consensus in backend/services/consensus.py.",
+      "caption": "The formula is calculate_consensus in the consensus service.",
       "notes": "",
       "packets": []
      }
