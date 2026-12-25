@@ -3,12 +3,13 @@
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { outside } from './outside.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const [out, story = 'tour', width = '1920'] = process.argv.slice(2);
-if (!out || !relative(resolve(dir, '../..'), resolve(out)).startsWith('..')) { console.log('Give an output folder outside the repository.'); process.exit(1); }
+if (!out || !outside(resolve(dir, '../..'), out)) { console.log('Give an output folder outside the repository.'); process.exit(1); }
 mkdirSync(out, { recursive: true });
 const size = { width: Number(width), height: Math.round((Number(width) * 9) / 16) };
 const browser = await chromium.launch(process.env.ATLAS_CHROMIUM ? { executablePath: process.env.ATLAS_CHROMIUM } : {});

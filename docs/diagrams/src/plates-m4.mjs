@@ -14,7 +14,7 @@ const domain = graph([
 ]);
 
 const LANES = [['person.reader', 'Reader'], ['app.extension', 'Extension'], ['app.api', 'API'], ['x.gemini', 'Gemini'], ['x.ddg', 'DuckDuckGo']];
-const STEPS = [[0, 'Selects a sentence'], [1, 'Sends it'], [2, 'Finds no cached answer'], [3, 'Splits out claims'], [4, 'Searches for claim one'], [3, 'Judges each excerpt'], [2, 'Scores and saves'], [1, 'Shows the verdict']];
+const STEPS = [[0, 'Selects a sentence'], [1, 'Sends it'], [2, 'Finds no cached answer'], [3, 'Splits out claims'], [4, 'Searches all three sources'], [3, 'Judges each excerpt'], [2, 'Scores and saves'], [1, 'Shows the verdict']];
 const laneY = (i) => 20 + i * 146;
 const stepX = (i) => 290 + i * 142;
 const swimlane = graph(

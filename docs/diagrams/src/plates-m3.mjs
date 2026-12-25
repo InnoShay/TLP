@@ -37,6 +37,7 @@ const screens = graph([
 const claims = table(
   [{ w: 470, label: 'What is shown' }, { w: 210, label: 'Where' }, { w: 580, label: 'What the code does' }],
   [
+    row('site.docs', '100 or 1,000 requests a minute, then 429', 'Site docs', 'The API counts no requests and sets no limit'),
     row('site.status', 'Live uptime, latency and 90-day history', 'Status page', 'Fixed text; nothing is measured'),
     row('site.docs', 'A /v1 API with batch and webhooks', 'Site and Studio docs', 'Routes live under /api; no batch or webhooks'),
     keyed('r.signed', 'Cryptographically signed results', 'Site', 'Results are not signed'),
@@ -108,12 +109,15 @@ const failures = table(
     row('svc.analyzer', 'Gemini, while judging', 'Shared words and a list of denial words stand in for judgment'),
     row('svc.aggregator', 'A search source', 'It adds nothing; with no evidence at all the answer is Not Verifiable'),
     row('svc.cache', 'Redis, at start-up', 'The cache is kept in memory instead'),
-    row('store.sqlite', 'Saving to the database', 'The save is rolled back and logged; the answer is still returned'),
+    row('store.sqlite', 'Saving to the database', 'Rolled back and logged; the answer is still cached, copied and returned'),
     row('svc.cloudant', 'The Cloudant writer', 'The error is logged and the run carries on'),
     row('store.cloudant', 'Cloudant not configured', 'No copy is made; the database remains the record'),
     row('ext.error', 'The API call itself', 'Verification Failed is shown; nothing is queued or retried'),
+    plain('No claim or no evidence', 'Score 0, Not Verifiable; not saved or cached. The popup badge says Uncertain'),
+    plain('Speech not set up', 'Both speech routes return an error saying it is not configured'),
+    plain('Language not set up', 'The route answers with empty insights and a message saying so'),
   ],
-  { rowH: 72 },
+  { rowH: 56 },
 );
 
 const INT = [['x.gemini', 'Whole text, excerpts', 'Claims and stance', 'Falls back to simple rules'], ['x.ddg', 'First eight words', 'News and web results', 'No results from it'], ['x.wikipedia', 'The claim', 'Snippets and one summary', 'No results from it'], ['x.factcheck', 'The claim, no key', 'Meant for published ratings', 'Silently ignored'], ['x.appid', 'Sign-in code', 'Signs developers in', 'Sign-in returns an error'], ['x.stt', 'Recorded audio', 'Transcribes the microphone', 'The request fails'], ['x.tts', 'Reasoning text', 'Reads it aloud', 'The request fails'], ['x.nlu', 'Claim text', 'Tone, keywords, entities', 'Empty insights with a message']];
@@ -132,12 +136,12 @@ const endpoints = table(
 );
 
 const lifecycle = table(
-  [{ w: 300, label: 'Copy' }, { w: 510, label: 'What it holds' }, { w: 450, label: 'How long it lives' }],
+  [{ w: 230, label: 'Copy' }, { w: 360, label: 'What it holds' }, { w: 250, label: 'How long it lives' }, { w: 480, label: 'Read back by' }],
   [
-    row('store.cache', 'Result cache', 'The whole response, found by a hash of the lower-cased text', 'One hour'),
-    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file'),
-    row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept'),
-    row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until the next one replaces it'),
+    row('store.cache', 'Result cache', 'The whole response, keyed by a hash of the lower-cased text', 'One hour', 'A repeat: no search, save or copy; a key still logs it'),
+    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file', 'Only GET /api/history, which no client calls'),
+    row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept', 'Nothing in the code'),
+    row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until replaced', 'The popup, when it opens'),
   ],
   { rowH: 100, y: 120 },
 );
@@ -198,7 +202,7 @@ const dataflow = graph([
 const popup = seq(
   [['store.browser', 'Storage'], ['ext.popup', 'Popup'], ['api.router.verify', 'Verify'], ['api.router.speech', 'Speech'], ['x.tts', 'Watson']],
   [
-    m('store.browser', 'ext.popup', 'last selection', { type: 'response' }),
+    m('store.browser', 'ext.popup', 'last selection and result, on opening', { type: 'response' }),
     m('ext.popup', 'api.router.verify', 'POST /api/verify {text}'),
     m('api.router.verify', 'ext.popup', 'score and sources', { type: 'response' }),
     m('ext.popup', 'store.browser', 'save result', { type: 'write' }),
@@ -237,14 +241,17 @@ const signin = seq(
     m('x.appid', 'api.router.auth', 'identity tokens', { type: 'response' }),
     m('api.router.auth', 'table.users', 'save person and role', { type: 'write' }),
     m('api.router.auth', 'studio.auth', 'seven-day token', { type: 'response' }),
+    m('studio.auth', 'api.router.auth', 'keys and logs, token as Bearer'),
+    m('api.router.auth', 'studio.auth', 'if 401, Studio signs out', { type: 'error' }),
   ],
 );
 
 const apikey = graph([
   box('ep.post.auth.keys', 60, 290, 300, 130, 'No key yet', 'Create key makes a new sk_live_ string'),
+  note('usage', 540, 40, 360, 'Usage is a count of its log rows', 'One row per answered request'),
   n('table.api_keys', 560, 290, 320, 130, { sub: 'State: active' }),
-  box('ep.delete.auth.keys.key_id', 1080, 290, 300, 130, 'Deleted', 'Its logs are removed first, then the key'),
-  box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Still active; the old string stops matching'),
+  box('ep.delete.auth.keys.key_id', 1080, 290, 300, 130, 'Deleted', 'Logs and usage go first, then the key'),
+  box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Same row, so usage and logs stay; old string fails'),
 ], [
   ['ep.post.auth.keys', 'table.api_keys', 'create', 'flow', straight],
   ['table.api_keys', 'ep.delete.auth.keys.key_id', 'delete', 'flow', straight],

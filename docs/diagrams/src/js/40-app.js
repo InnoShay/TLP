@@ -84,7 +84,7 @@ function crumbs(parts) {
 /* Cover: the name, one line, the motif drawing itself. The motif is a score rule with the five bands. */
 function motif() {
   const x = 190;
-  let s = `<svg class="motif" viewBox="0 0 360 640" aria-hidden="true"><line x1="${x}" y1="20" x2="${x}" y2="620" style="--len:600"/>`;
+  let s = `<svg class="motif" viewBox="-70 0 430 640" aria-hidden="true"><line x1="${x}" y1="20" x2="${x}" y2="620" style="--len:600"/>`;
   for (let i = 0; i <= 50; i++) { const y = 620 - i * 12, major = i % 10 === 0; s += `<line x1="${x}" y1="${y}" x2="${x + (major ? 34 : i % 5 ? 8 : 18)}" y2="${y}" style="--len:40;animation-delay:${i * 18}ms"/>`; if (major) s += `<text x="${x + 44}" y="${y + 4}">${(i / 50).toFixed(2)}</text>`; }
   [[0.95, 90, 'government'], [0.9, 90, 'journal'], [0.85, 90, 'fact check'], [0.8, 90, 'news'], [0.7, 90, 'Wikipedia'], [0.3, 90, 'web']].forEach(([w, len, kind], i) => { const y = 620 - w * 600; s += `<path d="M${x - len} ${y}H${x}" style="--len:${len};animation-delay:${600 + i * 200}ms"/><text x="${x - len - 10}" y="${y + 4}" text-anchor="end">${kind} ${w.toFixed(2)}</text>`; });
   s += `<path class="needle" d="M${x - 40} 74H${x + 34}" style="--len:74;animation-delay:1600ms"/></svg>`;

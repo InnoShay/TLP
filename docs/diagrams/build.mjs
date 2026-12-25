@@ -1,7 +1,8 @@
 // Builds the self-contained Atlas. `--check` fails when the committed files are stale.
 // `--overlay <file> --out <dir>` builds the internal edition with private notes, outside the repository.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { outside } from './scripts/outside.mjs';
 import { fileURLToPath } from 'node:url';
 import { check, hashes } from './scripts/check.mjs';
 import { map, plates } from './src/plates.mjs';
@@ -55,7 +56,7 @@ const data = { model: { elements: model.elements, relationships: model.relations
 const overlay = arg('--overlay');
 if (overlay) {
   const out = arg('--out');
-  if (!out || !relative(resolve(dir, '../..'), resolve(out)).startsWith('..')) { console.log('--out must be a folder outside the repository'); process.exit(1); }
+  if (!out || !outside(resolve(dir, '../..'), out)) { console.log('--out must be a folder outside the repository'); process.exit(1); }
   const notes = JSON.parse(readFileSync(overlay, 'utf8'));
   const elements = model.elements.map((e) => (notes[e.id] ? { ...e, risk: notes[e.id] } : e));
   mkdirSync(out, { recursive: true });

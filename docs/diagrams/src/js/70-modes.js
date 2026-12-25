@@ -6,12 +6,12 @@ const kindIs = (...k) => (e) => k.includes(e.kind);
 const among = (...ids) => (e) => ids.includes(e.id);
 const LENSES = [
   ['status', 'Status', 'Lit: built only in part, planned or proposed.', (e) => e.status !== 'built'],
-  ['data', 'Data sensitivity', 'Lit: holds or receives the words a person selects, or their account.', among('app.extension', 'app.api', 'app.studio', 'store.sqlite', 'store.cache', 'store.cloudant', 'store.browser', 'studio.session', 'x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'x.nlu', 'x.stt', 'x.tts', 'x.appid', 'table.claims', 'table.verifications', 'table.users', 'table.api_keys', 'table.api_logs')],
-  ['trust', 'Trust boundary', 'Lit: outside the product. Whatever reaches it has left the system.', kindIs('external')],
-  ['tests', 'Test coverage', 'Lit: has no automated tests. That is every application.', among('app.extension', 'app.api', 'app.studio', 'app.site')],
+  ['data', 'Data sensitivity', 'Lit: applications, stores, tables and outside services that hold or receive the words or the account. Parts inside an application are not marked.', among('app.extension', 'app.api', 'app.studio', 'store.sqlite', 'store.cache', 'store.cloudant', 'store.browser', 'studio.session', 'x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'x.nlu', 'x.stt', 'x.tts', 'x.appid', 'table.claims', 'table.verifications', 'table.users', 'table.api_keys', 'table.api_logs')],
+  ['trust', 'Trust boundary', 'Lit: outside the product. Whatever reaches it has left the system.', (e) => e.kind === 'external' || e.id === 'store.cloudant'],
+  ['tests', 'Test coverage', 'No application has automated tests, nor do the parts inside them. Only the applications are lit.', kindIs('container')],
   ['failure', 'Failure impact', 'Lit: has a known behaviour when it fails.', (e) => !!e.onFailure],
   ['cost', 'Metered services', 'Lit: a hosted service that can be billed. Plans and bills are not known.', among('x.gemini', 'x.appid', 'x.stt', 'x.tts', 'x.nlu', 'store.cloudant', 'host.render', 'host.vercel')],
-  ['owner', 'Who runs it', 'Lit: run by another company. The rest is this project’s code.', (e) => e.kind === 'external' || e.id.startsWith('host.')],
+  ['owner', 'Who runs it', 'Lit: outside services and hosting run by other companies.', (e) => e.kind === 'external' || e.id === 'store.cloudant' || e.id.startsWith('host.')],
 ];
 
 window.applyLens = (svg) => {
@@ -89,7 +89,7 @@ function page(name, label, group, draw) {
 
 /* ---------- impact: take a dependency away ---------- */
 const UNPLUG = ['x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'x.appid', 'x.stt', 'x.tts', 'x.nlu', 'store.sqlite', 'store.cloudant', 'app.api'];
-const VERDICT = { 'app.api': 'It does not recover: every client shows an error.', 'x.appid': 'New sign-ins fail; verification still answers.', 'x.stt': 'The microphone stops working; typing still does.', 'x.tts': 'Reading aloud stops; the verdict still shows.', 'x.nlu': 'The language reading is empty; the verdict still shows.' };
+const VERDICT = { 'app.api': 'Extension and Studio requests fail; nothing is queued or retried.', 'x.gemini': 'A score still comes back, but stances come from word matching, not a model.', 'store.sqlite': 'Verdicts can still return, but nothing is saved, and sign-in and API keys fail.', 'store.cloudant': 'Verdicts are unchanged; only the extra copy is lost.', 'x.appid': 'New sign-ins fail; verification still answers.', 'x.stt': 'The microphone stops working; typing still does.', 'x.tts': 'Reading aloud stops; the verdict still shows.', 'x.nlu': 'The language reading is empty; the verdict still shows.' };
 function impact(r) {
   const off = UNPLUG.includes(r.id) ? r.id : 'x.gemini';
   const view = platesOf(off).includes('context') ? 'context' : 'containers';
@@ -111,7 +111,7 @@ function impact(r) {
 
 /* ---------- trace: one action, hop by hop ---------- */
 const TRACES = [
-  ['verify', 'Verify a sentence', [['person.reader', 'A sentence is selected'], ['app.extension', 'The extension captures it'], ['app.api', 'It reaches the API'], ['svc.cache', 'The cache is asked'], ['svc.extractor', 'Claims are split out'], ['svc.aggregator', 'Sources are searched'], ['svc.analyzer', 'Each excerpt is judged'], ['svc.consensus', 'Stances are weighed'], ['store.sqlite', 'The verdict is saved'], ['ext.result', 'The score appears']]],
+  ['verify', 'Verify a sentence', [['person.reader', 'A sentence is selected and Verify is chosen'], ['app.extension', 'The extension captures it'], ['app.api', 'It reaches the API'], ['svc.cache', 'The cache is asked'], ['svc.extractor', 'Claims are split out'], ['svc.aggregator', 'Sources are searched'], ['svc.analyzer', 'Each excerpt is judged'], ['svc.consensus', 'Stances are weighed'], ['store.sqlite', 'The verdict is saved'], ['ext.result', 'The score appears']]],
   ['signin', 'Sign in to Studio', [['studio.auth', 'The developer chooses IBM sign-in'], ['api.router.auth', 'The API redirects'], ['x.appid', 'App ID proves who they are'], ['table.users', 'The person is saved'], ['studio.session', 'Studio keeps the token']]],
   ['key', 'Create an API key', [['studio.apikeys', 'The developer asks for a key'], ['ep.post.auth.keys', 'The route makes one'], ['table.api_keys', 'It is stored']]],
 ];
@@ -156,7 +156,7 @@ const STANCE = { 1: 'supports', 0.5: 'neutral', 0: 'contradicts' };
 function weigh(r) {
   const rows = SOURCES.map((s) => [...s]);
   let landed = state.motion ? 0 : rows.length;
-  const host = stagePage('The weighing', 'An example claim and example sources, scored by the product’s own formula. Choose a stance to change it.', '<button class="tool" data-again>Replay</button>');
+  const host = stagePage('The weighing', 'Example sources, scored by the product’s own formula. Choose a stance to change it.', '<button class="tool" data-again>Replay</button>');
   host.innerHTML = '<div class="weigh"><ul></ul><div class="rulebox"></div></div>';
   const svg = el('svg', { viewBox: '0 0 500 660', role: 'img', 'aria-label': 'Score rule' }, $('.rulebox', host));
   const y = (v) => 620 - v * 580;
@@ -183,7 +183,7 @@ function weigh(r) {
 const SENT = 'The Great Wall of China is visible from the Moon with the naked eye, many guides say.';
 function leaves() {
   const first8 = SENT.split(' ').slice(0, 8).join(' ');
-  const rows = [['Google Gemini', SENT, 'The whole selection, to split it into claims; then each claim with an excerpt.'], ['DuckDuckGo', first8, 'The first eight words of the first claim.'], ['Wikipedia', SENT, 'The first claim.'], ['Google Fact Check', SENT, 'The first claim.'], ['The database', SENT, 'The claim, the verdict and every source.']];
+  const rows = [['Google Gemini', SENT, 'The whole selection, to split it into claims; then the first claim with each excerpt.'], ['DuckDuckGo', first8, 'The first eight words of the first claim.'], ['Wikipedia', SENT, 'The first claim (its first eight words if long), plus one keyword for an article summary.'], ['Google Fact Check', SENT, 'The first claim.'], ['The database', SENT, 'The whole selection, the verdict and every source.'], ['Watson Cloudant, if set up', SENT, 'The whole selection, the verdict and source links.'], ['Your browser', SENT, 'The selection, page address and title.']];
   const host = stagePage('Where one sentence goes', 'An example sentence. Here the first claim is taken to be the whole of it.');
   host.innerHTML = `<div class="leaves"><blockquote>${esc(SENT)}</blockquote>${rows.map(([to, what, why], i) => `<div class="enter" style="animation-delay:${i * 350}ms"><div class="caps">${esc(to)}</div><p class="sent">${esc(what)}</p><p>${esc(why)}</p></div>`).join('')}</div>`;
 }
@@ -225,11 +225,11 @@ function assembly() {
   run();
   $('[data-again]', main).onclick = run;
 }
-const BURSTS = [['14 March 2026', ['person.reader', 'app.extension', 'app.api', 'x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'store.sqlite', 'store.cache']], ['2 April', ['app.studio', 'person.developer']], ['30 April to 1 May', ['app.site']], ['7 to 8 May', ['x.appid', 'x.stt', 'x.tts', 'x.nlu', 'store.cloudant']]];
+const BURSTS = [['14 March 2026', ['person.reader', 'app.extension', 'app.api', 'x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'store.sqlite', 'store.cache']], ['2 April', ['app.studio', 'person.developer']], ['1 May', ['app.site']], ['7 to 8 May', ['x.appid', 'x.stt', 'x.tts', 'x.nlu', 'store.cloudant']]];
 function timelapse(r) {
   const at = Math.max(0, Math.min(BURSTS.length - 1, r.id ? Number(r.id) : 0));
   const have = new Set(BURSTS.slice(0, at + 1).flatMap((b) => b[1]));
-  const host = stagePage('Time-lapse', `By ${BURSTS[at][0]}. Dates from the git history; which part arrived when is read from it at the level of whole parts.`, BURSTS.map((b, i) => `<a class="chip" href="#/timelapse/${i}" ${i === at ? 'aria-current="true"' : ''}>${b[0]}</a>`).join(''));
+  const host = stagePage('Time-lapse', `By ${BURSTS[at][0]}. Dates from the git history; which part arrived when is read from it at the level of whole parts. Route labels show today’s system.`, BURSTS.map((b, i) => `<a class="chip" href="#/timelapse/${i}" ${i === at ? 'aria-current="true"' : ''}>${b[0]}</a>`).join(''));
   const svg = renderPlate(host, 'containers');
   const known = new Set(BURSTS.flatMap((b) => b[1]));
   const gone = new Set();
@@ -249,13 +249,13 @@ function exploded() {
   FLOORS.forEach(([name, ids], f) => {
     const g = el('g', { class: 'floor' }, svg);
     el('path', { d: 'M250 0H1420L1300 112H130Z', class: 'slab' }, g);
-    text(g, 10, 62, name, 'caps');
+    name.split(' ').forEach((word, k, all) => text(g, 10, 62 + (k - (all.length - 1) / 2) * 20, word, 'caps'));
     const w = Math.min(230, 1060 / ids.length - 12);
     ids.forEach((id, i) => {
       const x = 200 + i * (w + 12), e = E.get(id);
       const n = el('g', { class: `node st-${e.status}`, 'data-el': id, 'data-node': id, tabindex: 0, role: 'button', 'aria-label': `${e.name}. ${e.does}` }, g);
       el('rect', { x, y: 24, width: w, height: 64, rx: 3, class: 'shape main' }, n);
-      const ls = wrap(e.name, w - 14, 'label', 2);
+      const ls = wrap(e.name, w - 10, 'label', 3);
       ls.forEach((l, k) => text(n, x + w / 2, 62 + (k - (ls.length - 1) / 2) * 20, l, 'label', { anchor: 'middle' }));
       el('rect', { x: x - 4, y: 20, width: w + 8, height: 72, rx: 4, class: 'focus-rule' }, n);
       pos.set(id, { f, x: x + w / 2 });
@@ -267,10 +267,11 @@ function exploded() {
     groups.forEach((g, f) => { g.style.transform = `translateY(${top(f)}px)`; });
     lines.replaceChildren();
     for (const r of D.model.relationships) {
-      const a = pos.get(r.from), b = pos.get(r.to);
-      if (!a || !b || a.f === b.f) continue;
+      const at = (id) => (pos.has(id) ? id : E.get(id)?.parent); // a part's link belongs to its application
+      const from = at(r.from), to = at(r.to), a = pos.get(from), b = pos.get(to);
+      if (!a || !b || a.f === b.f || $(`[data-from="${from}"][data-to="${to}"]`, lines)) continue;
       const down = b.f > a.f;
-      el('path', { d: `M${a.x} ${top(a.f) + (down ? 88 : 24)}L${b.x} ${top(b.f) + (down ? 24 : 88)}`, class: 'riser', 'data-from': r.from, 'data-to': r.to }, lines);
+      el('path', { d: `M${a.x} ${top(a.f) + (down ? 88 : 24)}L${b.x} ${top(b.f) + (down ? 24 : 88)}`, class: 'riser', 'data-from': from, 'data-to': to }, lines);
     }
   };
   place();
@@ -302,7 +303,7 @@ function gallery() {
 
 /* ---------- handbook and filmstrip, for paper or PDF ---------- */
 function handbook() {
-  const host = stagePage('Handbook', 'Every plate with its question and answer. Print it, or save it as a PDF.', '<button class="tool" data-print>Print</button>');
+  const host = stagePage('Handbook', 'Every plate with its question. Print it, or save it as a PDF.', '<button class="tool" data-print>Print</button>');
   host.classList.add('sheets');
   for (const id of PLATES) {
     const v = V.get(id), box = host.appendChild(h(`<section><h3>${String(v.n).padStart(2, '0')}. ${esc(v.title)}</h3><p>${esc(v.question)}</p><div></div></section>`));

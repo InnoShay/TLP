@@ -70,7 +70,7 @@ const heartbeat = {
     { f: 'api.router.verify', t: 'api.router.verify', l: 'seen before?', rel: 'api.router.verify->svc.cache' },
     { f: 'api.router.verify', t: 'svc.extractor', l: 'split, with Gemini' },
     { f: 'api.router.verify', t: 'svc.aggregator', l: 'search claim one' },
-    { f: 'svc.aggregator', t: 'svc.aggregator', l: 'DuckDuckGo, then Wikipedia and Fact Check (no key)' },
+    { f: 'svc.aggregator', t: 'svc.aggregator', l: 'DuckDuckGo, then Wikipedia and Fact Check' },
     { f: 'api.router.verify', t: 'svc.analyzer', l: 'judge each excerpt, with Gemini' },
     { f: 'api.router.verify', t: 'svc.consensus', l: 'weigh the stances' },
     { f: 'api.router.verify', t: 'store.sqlite', l: 'save, cache 1 h, Cloudant if set up', type: 'write' },
