@@ -86,6 +86,17 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
       await visit(page, `/story/${s.id}/${i}`);
       await assess(`story-${s.id}-${i}`, size[0] >= 1440 ? 16 : 11);
       forward.push(await page.evaluate(signature));
+      const clash = await page.evaluate(() => {
+        const card = document.querySelector('.card'), where = [...document.querySelectorAll('#where span')];
+        if (where.some((s) => s.scrollWidth > s.clientWidth + 1 && /\d+ \/ \d+/.test(s.textContent))) return 'step counter cut off';
+        const art = card?.querySelector('.motif')?.getBBox && card.querySelector('.motif').getBoundingClientRect();
+        if (!art) return '';
+        const marks = [...card.querySelectorAll('.motif path, .motif line, .motif text')].map((m) => m.getBoundingClientRect());
+        const range = document.createRange();
+        for (const t of card.querySelectorAll('h2, p')) { range.selectNodeContents(t); for (const r of range.getClientRects()) if (marks.some((m) => r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top)) return `card text crosses the score rule: ${t.textContent}`; }
+        return '';
+      });
+      if (clash) fails.push(`${tag} story ${s.id}/${i}: ${clash}`);
       const missing = await page.evaluate(([id, i]) => {
         const s = window.ATLAS.stories.find((x) => x.id === id);
         const step = s.chapters.flatMap((c) => [null, ...c.steps, null])[i];

@@ -46,7 +46,7 @@ const claims = table(
     row('studio.analytics', 'Three headline analytics figures', 'Studio', 'They never change'),
     row('studio.settings', 'A settings form', 'Studio', 'Save does nothing'),
     row('studio.docs', 'An embedded API guide', 'Studio', 'Written for the /v1 API'),
-    keyed('r.future', 'Third-party nodes; image and video analysis', 'README roadmap', 'Planned: not built'),
+    keyed('r.future', 'More models, oracles, outside nodes, media analysis', 'README roadmap', 'Planned: not built'),
   ],
 );
 
@@ -79,8 +79,8 @@ const weights = table(
   WEIGHTS.map(([k, w], i) => keyed(`r.w${i}`, k, w, '')),
   {
     y: 190, x: 180, rowH: 66,
-    nodes: [n('svc.aggregator', 180, 20, 300, 90, { sub: 'Sorts each source by address' }), n('svc.analyzer', 640, 20, 300, 90, { sub: 'Gives stance and relevance' }), n('svc.consensus', 960, 20, 300, 90, { sub: 'Weight × relevance' })],
-    edges: [['svc.aggregator', 'svc.analyzer', 'excerpts', 'request', straight], ['svc.analyzer', 'svc.consensus', '', 'request', straight]],
+    nodes: [n('svc.aggregator', 180, 20, 300, 90, { sub: 'Sorts each source by address' }), n('svc.analyzer', 640, 20, 300, 90, { sub: 'Gives stance and relevance' }), n('svc.consensus', 1100, 20, 300, 90, { sub: 'Weight × relevance' })],
+    edges: [['svc.aggregator', 'svc.analyzer', 'excerpts', 'request', straight], ['svc.analyzer', 'svc.consensus', 'stances', 'request', straight]],
   },
 );
 
@@ -219,9 +219,10 @@ const playground = seq(
     m('api.router.nlu', 'x.nlu', 'claim text'),
     m('app.api', 'studio.playground', 'verdict', { type: 'response', slot: 'back' }),
     m('api.router.nlu', 'studio.playground', 'language reading', { type: 'response', slot: 'back' }),
+    m('studio.logs', 'app.api', 'fetch last 50'),
     m('studio.playground', 'app.api', 'read aloud'),
     m('app.api', 'x.tts', 'reasoning text'),
-    m('studio.logs', 'app.api', 'fetch last 50'),
+    m('app.api', 'studio.playground', 'audio', { type: 'response' }),
   ],
 );
 

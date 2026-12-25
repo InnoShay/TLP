@@ -341,7 +341,7 @@
    {
     "title": "Something breaks",
     "question": "What if a service is down?",
-    "answer": "Most failures degrade quietly; speech returns errors.",
+    "answer": "Most failures degrade quietly; speech and sign-in return errors.",
     "steps": [
      {
       "view": "integrations",
@@ -412,7 +412,7 @@
      {
       "view": "claims",
       "focus": [],
-      "caption": "Hosted nodes and image and video analysis are listed as future work.",
+      "caption": "Cross-model synthesis, reputation oracles, hosted nodes and media analysis are future work.",
       "notes": "",
       "packets": [],
       "mark": [

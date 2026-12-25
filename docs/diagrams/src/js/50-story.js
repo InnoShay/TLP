@@ -33,7 +33,7 @@ function paint(i) {
   stopPlay(); stopPlay = () => {};
   if (f.card) {
     story.view = null;
-    stage.innerHTML = `<div class="card">${motif()}<div class="caps">${esc(story.s.title)} · Chapter ${f.ci + 1} of ${story.s.chapters.length}</div><h2 class="enter">${esc(f.card === 'q' ? f.c.title : f.c.answer)}</h2><p class="enter">${esc(f.card === 'q' ? f.c.question : f.c.question + ' That is the answer.')}</p></div>`;
+    stage.innerHTML = `<div class="card">${motif()}<div class="caps">${esc(story.s.title)} · Chapter ${f.ci + 1} of ${story.s.chapters.length}</div><h2 class="enter">${esc(f.card === 'q' ? f.c.title : f.c.answer)}</h2><p class="enter">${esc(f.c.question)}</p></div>`;
   } else {
     const st = f.step;
     if (story.view !== st.view) {
@@ -54,7 +54,7 @@ function paint(i) {
     $$('[data-el="ext.loading"], [data-el="ext.result"]', svg).forEach((n) => n.classList.toggle('on', st.view === 'heartbeat' ? done === (n.dataset.el === 'ext.result') : focus.has(n.dataset.el)));
     stopPlay = play(svg, on);
   }
-  $('#where').textContent = `${f.c.title} · ${i + 1} / ${story.list.length}`;
+  $('#where').innerHTML = `<span>${esc(f.c.title)}</span><span>${i + 1} / ${story.list.length}</span>`;
   $('#caption p').textContent = f.card ? '' : f.step.caption;
   $$('#progress i').forEach((b) => {
     const ci = Number(b.dataset.c), a = chapterStart(ci), n = story.s.chapters[ci].steps.length + 2;
