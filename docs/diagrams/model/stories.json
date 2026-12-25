@@ -445,7 +445,7 @@
     "answer": "Readers need a quick second opinion.",
     "steps": [
      {
-      "view": "overview",
+      "view": "journey",
       "focus": [
        "person.reader"
       ],
@@ -493,7 +493,11 @@
       ],
       "caption": "It looks for sources, asks whether each agrees, and trusts some kinds, such as government pages, more than others.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "mark": [
+       "r.w0",
+       "r.w5"
+      ]
      },
      {
       "view": "wireframes",
@@ -512,11 +516,12 @@
     "answer": "It is a guide, not a ruling.",
     "steps": [
      {
-      "view": "failures",
+      "view": "journey",
       "focus": [
-       "svc.analyzer"
+       "ext.loading",
+       "ext.error"
       ],
-      "caption": "If its language model is unavailable, it matches words instead, so read the sources.",
+      "caption": "If something is down you see an error; without its language model it only matches words.",
       "notes": "",
       "packets": []
      }
@@ -537,7 +542,10 @@
      {
       "view": "repo",
       "focus": [
-       "app.api"
+       "app.api",
+       "app.studio",
+       "app.extension",
+       "app.site"
       ],
       "caption": "Four code folders: backend, extension, platform and landing.",
       "notes": "",
@@ -559,7 +567,8 @@
       ],
       "caption": "Read verify_claim in the verify router from top to bottom.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "file": "backend/routers/verify.py"
      }
     ]
    },
@@ -575,7 +584,8 @@
       ],
       "caption": "Weights and thresholds are constants in the settings.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "file": "backend/config.py"
      },
      {
       "view": "score",
@@ -584,7 +594,8 @@
       ],
       "caption": "The formula is calculate_consensus in the consensus service.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "file": "backend/services/consensus.py"
      }
     ]
    },
@@ -598,9 +609,23 @@
       "focus": [
        "env.compose"
       ],
-      "caption": "Docker Compose serves the API on 8001 and static files on 8000.",
+      "mark": [
+       "r.core"
+      ],
+      "caption": "Put your own model key in the API's local environment file, then run docker compose up.",
+      "file": "backend/.env",
       "notes": "",
       "packets": []
+     },
+     {
+      "view": "environments",
+      "focus": [
+       "env.compose"
+      ],
+      "caption": "Docker Compose serves the API on 8001 and static files on 8000.",
+      "notes": "",
+      "packets": [],
+      "file": "docker-compose.yml"
      },
      {
       "view": "repo",
@@ -609,7 +634,8 @@
       ],
       "caption": "Studio exists twice: change platform and landing/public/platform alike; their styles differ.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "file": "platform/ and landing/public/platform/"
      },
      {
       "view": "repo",
@@ -623,7 +649,10 @@
      {
       "view": "release",
       "focus": [
-       "host.vercel"
+       "host.render",
+       "host.vercel",
+       "app.api",
+       "app.site"
       ],
       "caption": "Merging to main may deploy at once, so test before you merge.",
       "notes": "",
@@ -894,7 +923,7 @@
  },
  {
   "id": "drill",
-  "title": "Failure drill",
+  "title": "Failure and data drill",
   "audience": "engineer",
   "chapters": [
    {
@@ -945,9 +974,31 @@
      {
       "view": "containers",
       "focus": [
-       "app.api"
+       "app.api",
+       "app.extension",
+       "app.studio"
       ],
       "caption": "API gone: the extension and Studio cannot verify. Nothing is queued.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "What leaves",
+    "question": "What is sent outside?",
+    "answer": "The words being checked, and audio or text for speech and language.",
+    "steps": [
+     {
+      "view": "dataflow",
+      "focus": [
+       "app.api",
+       "x.gemini",
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
+      ],
+      "caption": "The selected words go to a language model and three search sources.",
       "notes": "",
       "packets": []
      }

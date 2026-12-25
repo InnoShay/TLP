@@ -20,7 +20,7 @@ const stepX = (i) => 290 + i * 142;
 const swimlane = graph(
   [
     ...LANES.map(([id], i) => (i === 0 ? n(id, 80, laneY(i) + 6, 100, 130, { sub: '' }) : n(id, 20, laneY(i) + 30, 230, 86, { sub: '' }))),
-    ...STEPS.map(([lane, name], i) => note(`step${i}`, stepX(i), laneY(lane) + 34, 128, 78, name)),
+    ...STEPS.map(([lane, name], i) => note(`step${i}`, stepX(i), laneY(lane) + 34, 128, 58, `${i + 1} · ${name}`)),
   ],
   STEPS.slice(1).map(([lane], i) => [`step${i}`, `step${i + 1}`, '', 'flow', { sides: lane > STEPS[i][0] ? 'rt' : 'rb' }]),
   { zones: LANES.map((_, i) => ({ x: 0, y: laneY(i), w: 1430, h: 146 })) },
@@ -30,14 +30,14 @@ const cell = (el, ...cells) => ({ el, cells });
 const environments = {
   type: 'table',
   rowH: 74,
-  cols: [{ w: 330, label: 'Used for' }, { w: 930, label: 'Environment names the API reads' }],
+  cols: [{ w: 330, label: 'Used for' }, { w: 930, label: 'Names the API reads, or what a platform does' }],
   rows: [
     { key: 'r.core', cells: ['The model', 'GEMINI_API_KEY'] },
     { key: 'r.store', cells: ['Storage and cache', 'DATABASE_URL, REDIS_URL, IBM_CLOUDANT_URL, IBM_CLOUDANT_APIKEY'] },
     { key: 'r.auth', cells: ['Sign-in', 'IBM_APPID_CLIENT_ID, _TENANT_ID, _SECRET, _OAUTH_SERVER_URL, JWT_SECRET, ADMIN_EMAILS'] },
     { key: 'r.ibm', cells: ['Speech and language', 'IBM_STT_, IBM_TTS_ and IBM_NLU_ pairs of API_KEY and URL'] },
     { key: 'r.web', cells: ['Addresses', 'FRONTEND_URL, PORT'] },
-    cell('env.compose', '@name', 'A developer’s laptop'),
+    cell('env.compose', '@name', 'Reads the local environment file; API on 8001, static files on 8000'),
     cell('host.render', '@name', 'Runs the API'),
     cell('host.vercel', '@name', 'Serves the site and Studio'),
   ],
@@ -59,7 +59,7 @@ const history = graph([
   n('app.api', 30, 420, 300, 100, { sub: '' }), n('app.extension', 30, 560, 300, 100, { sub: '' }),
   n('app.studio', 390, 420, 300, 100, { sub: '' }), n('app.site', 750, 420, 300, 100, { sub: '' }),
 ], [], {
-  lines: [[[[30, 330], [1410, 330]], '', 'flow']],
+  lines: [[[[30, 330], [1410, 330]], '', 'flow'], ...[180, 540, 900, 1260].map((x) => [[[x, 262], [x, 330]], '', 'rel'])],
 });
 
 export const platesM4 = { domain, swimlane, environments, repo, history };

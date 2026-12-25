@@ -439,7 +439,7 @@
   "id": "environments",
   "group": "Operations",
   "form": "table",
-  "title": "Configuration lives in environment names",
+  "title": "Most settings come from the API’s environment",
   "question": "What must be configured?",
   "priority": "supporting",
   "members": [

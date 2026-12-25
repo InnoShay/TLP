@@ -46,6 +46,8 @@ function html(data) {
 
 function shareable(data) {
   const clean = ({ evidence, inventory, risk, ...rest }) => rest;
+  const bare = ({ file, ...rest }) => rest; // step file paths stay out of the shareable edition
+  data = { ...data, stories: data.stories.map((s) => ({ ...s, chapters: s.chapters.map((c) => ({ ...c, steps: c.steps.map(bare) })) })) };
   return { ...data, model: { elements: data.model.elements.map(clean), relationships: data.model.relationships.map(clean) }, meta: { verified: data.meta.verified, commit: '', stale: [] } };
 }
 
