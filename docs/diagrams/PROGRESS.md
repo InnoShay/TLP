@@ -7,11 +7,14 @@
 
 - M3: essential plates, grand tour and the flow stories.
 
-## Next (M4)
-- Plates 10, 14, 25, 28 and 29; stories pitch, onboarding and drill polished.
+- M4: all 29 plates and 9 stories.
+
+## Next (M5)
+- Lenses, impact, trace, exports, set pieces, gallery mode, full verification.
 - Open `docs/diagrams/index.html`. Build and test: see README.md.
 
 ## Not yet built
+- From M3 review: table plates have no drawings; the tour has no camera shots and is short; the journey and score plates need their drawings.
 - The cover's score rule should travel into the engine; today the map opens zoomed in and pulls out.
 - The heartbeat's "Records" line stands for the database, cache and Cloudant copy.
 - Exploded view, lenses, impact and trace, gallery mode, exports, set pieces.

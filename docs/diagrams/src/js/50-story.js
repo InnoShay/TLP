@@ -55,7 +55,7 @@ function paint(i) {
     stopPlay = play(svg, on);
   }
   $('#where').innerHTML = `<span>${esc(f.c.title)}</span><span>${i + 1} / ${story.list.length}</span>`;
-  $('#caption p').textContent = f.card ? '' : f.step.caption;
+  $('#caption p').innerHTML = f.card ? '' : esc(f.step.caption) + (f.step.file ? `<code>${esc(f.step.file)}</code>` : '');
   $$('#progress i').forEach((b) => {
     const ci = Number(b.dataset.c), a = chapterStart(ci), n = story.s.chapters[ci].steps.length + 2;
     b.style.width = `${Math.max(0, Math.min(1, (i - a + 1) / n)) * 100}%`;
