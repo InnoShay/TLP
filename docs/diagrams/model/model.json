@@ -1,0 +1,1726 @@
+{
+ "elements": [
+  {
+   "id": "person.reader",
+   "kind": "person",
+   "name": "Reader",
+   "does": "Highlights a sentence on any page and asks whether it holds up.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "contextMenus"
+    }
+   ],
+   "plain": "Someone reading online"
+  },
+  {
+   "id": "person.developer",
+   "kind": "person",
+   "name": "Developer",
+   "does": "Signs in to Studio, makes API keys and tries claims.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "generateKey"
+    }
+   ]
+  },
+  {
+   "id": "app.extension",
+   "kind": "container",
+   "name": "Browser extension",
+   "does": "Captures the selected text and shows the verdict on the page.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/manifest.json",
+     "symbol": "manifest_version"
+    }
+   ],
+   "tech": "Chrome Manifest V3",
+   "onFailure": "Shows 'Verification Failed' with the error.",
+   "inventory": [
+    "permission:activeTab",
+    "permission:storage",
+    "permission:contextMenus",
+    "permission:content:<all_urls>",
+    "permission:https://tlp-bvdp.onrender.com/*",
+    "host:tlp-bvdp.onrender.com"
+   ]
+  },
+  {
+   "id": "ext.background",
+   "kind": "component",
+   "name": "Service worker",
+   "does": "Owns the right-click menu and calls the API.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "verifyText"
+    }
+   ]
+  },
+  {
+   "id": "ext.content",
+   "kind": "component",
+   "name": "Content script",
+   "does": "Records selections and draws the tooltip and side panel in the page.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "showFloatingResult"
+    }
+   ],
+   "inventory": [
+    "host:fonts.googleapis.com"
+   ]
+  },
+  {
+   "id": "ext.popup",
+   "kind": "screen",
+   "name": "Extension popup",
+   "does": "Paste or prefill a claim, verify it, see score and top three sources.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/popup.js",
+     "symbol": "handleVerify"
+    }
+   ],
+   "inventory": [
+    "screen:extension:popup"
+   ]
+  },
+  {
+   "id": "ext.loading",
+   "kind": "screen",
+   "name": "Verifying tooltip",
+   "does": "Shows the selected sentence while the API works.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "showLoadingTooltip"
+    }
+   ],
+   "inventory": [
+    "overlay:showLoadingTooltip"
+   ]
+  },
+  {
+   "id": "ext.result",
+   "kind": "screen",
+   "name": "Result tooltip",
+   "does": "Score, label, confidence and a View Details button.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "showFloatingResult"
+    }
+   ],
+   "inventory": [
+    "overlay:showFloatingResult"
+   ]
+  },
+  {
+   "id": "ext.sidebar",
+   "kind": "screen",
+   "name": "Evidence side panel",
+   "does": "One card per source with stance, type, excerpt and link.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "showSidebar"
+    }
+   ],
+   "inventory": [
+    "overlay:showSidebar"
+   ]
+  },
+  {
+   "id": "ext.error",
+   "kind": "screen",
+   "name": "Error tooltip",
+   "does": "Says verification failed; closes itself after five seconds.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "showErrorTooltip"
+    }
+   ],
+   "inventory": [
+    "overlay:showErrorTooltip"
+   ]
+  },
+  {
+   "id": "app.site",
+   "kind": "container",
+   "name": "Marketing site",
+   "does": "Explains the product and offers the extension download.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/src/app/page.tsx",
+     "symbol": "Home"
+    }
+   ],
+   "tech": "Next.js 16 on Vercel",
+   "onFailure": "Static pages; no backend calls.",
+   "inventory": [
+    "host:credify-tlp.vercel.app",
+    "host:www.w3.org"
+   ]
+  },
+  {
+   "id": "site.home",
+   "kind": "screen",
+   "name": "Home page",
+   "does": "Boot sequence, hero with a scripted score widget, protocol, use cases.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/src/app/page.tsx",
+     "symbol": "Bootloader"
+    }
+   ],
+   "inventory": [
+    "screen:site:/"
+   ]
+  },
+  {
+   "id": "site.docs",
+   "kind": "screen",
+   "name": "API docs page",
+   "does": "Describes a /v1 API that the backend does not serve.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "landing/src/app/docs/page.tsx",
+     "symbol": "/v1/batch"
+    }
+   ],
+   "inventory": [
+    "screen:site:/docs",
+    "host:api.credify.dev",
+    "host:nasa.gov"
+   ]
+  },
+  {
+   "id": "site.extension",
+   "kind": "screen",
+   "name": "Extension page",
+   "does": "Download link and install steps.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "landing/src/app/extension/page.tsx",
+     "symbol": "credify-extension-v1.0.0.zip"
+    }
+   ],
+   "inventory": [
+    "screen:site:/extension",
+    "host:github.com"
+   ]
+  },
+  {
+   "id": "site.status",
+   "kind": "screen",
+   "name": "Status page",
+   "does": "Fixed uptime and latency figures written in the source; nothing is measured.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "landing/src/app/status/page.tsx",
+     "symbol": "uptime"
+    }
+   ],
+   "inventory": [
+    "screen:site:/status"
+   ]
+  },
+  {
+   "id": "site.nav",
+   "kind": "component",
+   "name": "Site navigation",
+   "does": "Links Studio, extension and docs.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/src/components/nav/Nav.tsx",
+     "symbol": "Nav"
+    }
+   ],
+   "inventory": [
+    "host:credify.dev",
+    "host:docs.credify.dev",
+    "host:studio.credify.dev"
+   ]
+  },
+  {
+   "id": "app.studio",
+   "kind": "container",
+   "name": "Credify Studio",
+   "does": "Static developer console: keys, playground, logs, analytics.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "initApp"
+    },
+    {
+     "file": "landing/public/platform/app.js",
+     "symbol": "initApp"
+    }
+   ],
+   "tech": "HTML and JavaScript",
+   "onFailure": "Failed calls show a toast; a 401 signs the person out.",
+   "inventory": [
+    "host:localhost"
+   ]
+  },
+  {
+   "id": "studio.auth",
+   "kind": "screen",
+   "name": "Studio sign-in",
+   "does": "One button: log in with IBM Cloud App ID.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/index.html",
+     "symbol": "view-auth"
+    }
+   ],
+   "inventory": [
+    "screen:studio:auth"
+   ]
+  },
+  {
+   "id": "studio.apikeys",
+   "kind": "screen",
+   "name": "API keys",
+   "does": "Create, copy, regenerate and delete keys.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "renderApiKeys"
+    }
+   ],
+   "inventory": [
+    "screen:studio:apikeys"
+   ]
+  },
+  {
+   "id": "studio.playground",
+   "kind": "screen",
+   "name": "Playground",
+   "does": "Send a claim with one of your keys; hear the reasoning; speak a claim.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "simulatePlaygroundRequest"
+    }
+   ],
+   "inventory": [
+    "screen:studio:playground"
+   ]
+  },
+  {
+   "id": "studio.logs",
+   "kind": "screen",
+   "name": "Logs",
+   "does": "Last 50 requests made with your keys.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "renderLogs"
+    }
+   ],
+   "inventory": [
+    "screen:studio:logs"
+   ]
+  },
+  {
+   "id": "studio.analytics",
+   "kind": "screen",
+   "name": "Analytics",
+   "does": "Per-key usage is real; the three headline figures start as fixed text.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "platform/index.html",
+     "symbol": "1,248"
+    },
+    {
+     "file": "platform/app.js",
+     "symbol": "fetchAnalyticsData"
+    }
+   ],
+   "inventory": [
+    "screen:studio:analytics"
+   ]
+  },
+  {
+   "id": "studio.docs",
+   "kind": "screen",
+   "name": "Studio docs",
+   "does": "Embedded API guide, written for a /v1 API.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "platform/index.html",
+     "symbol": "api.credify.dev/v1/verify"
+    }
+   ],
+   "inventory": [
+    "screen:studio:docs"
+   ]
+  },
+  {
+   "id": "studio.settings",
+   "kind": "screen",
+   "name": "Settings",
+   "does": "A form with sample values; Save does nothing.",
+   "status": "planned",
+   "evidence": [
+    {
+     "file": "platform/index.html",
+     "symbol": "Organization Settings"
+    }
+   ],
+   "inventory": [
+    "screen:studio:settings"
+   ]
+  },
+  {
+   "id": "app.api",
+   "kind": "container",
+   "name": "Verification API",
+   "does": "Turns a sentence into a score with its evidence.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/main.py",
+     "symbol": "include_router"
+    }
+   ],
+   "tech": "FastAPI (Python)",
+   "onFailure": "Clients show an error; nothing is queued or retried.",
+   "inventory": [
+    "service:credify-api",
+    "container:backend",
+    "env:PORT",
+    "env:PYTHON_VERSION",
+    "dep:py/fastapi",
+    "dep:py/uvicorn",
+    "dep:py/pydantic",
+    "dep:py/python-dotenv",
+    "dep:py/python-multipart"
+   ]
+  },
+  {
+   "id": "api.router.verify",
+   "kind": "component",
+   "name": "Verify router",
+   "does": "Runs the pipeline: cache, extract, search, weigh, score, store.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "verify_claim"
+    }
+   ]
+  },
+  {
+   "id": "api.router.auth",
+   "kind": "component",
+   "name": "Auth router",
+   "does": "Sign-in, tokens, API keys and request logs.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "get_current_user"
+    }
+   ],
+   "inventory": [
+    "dep:py/pyjwt",
+    "dep:py/bcrypt",
+    "dep:py/passlib",
+    "env:JWT_SECRET",
+    "env:ADMIN_EMAILS"
+   ]
+  },
+  {
+   "id": "api.router.speech",
+   "kind": "component",
+   "name": "Speech router",
+   "does": "Speech to text and text to speech.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "speech_to_text"
+    }
+   ],
+   "inventory": [
+    "dep:py/ibm-watson"
+   ]
+  },
+  {
+   "id": "api.router.nlu",
+   "kind": "component",
+   "name": "Language router",
+   "does": "A side reading of sentiment, emotion and entities; does not affect the score.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/nlu.py",
+     "symbol": "analyze_text"
+    }
+   ]
+  },
+  {
+   "id": "svc.extractor",
+   "kind": "component",
+   "name": "Claim extractor",
+   "does": "Asks Gemini for factual and statistical claims as JSON.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/claim_extractor.py",
+     "symbol": "extract_claims"
+    }
+   ],
+   "tech": "Gemini 2.5 Flash",
+   "onFailure": "Treats the whole text as one factual claim and carries on.",
+   "inventory": [
+    "dep:py/google-generativeai",
+    "env:GEMINI_API_KEY"
+   ]
+  },
+  {
+   "id": "svc.aggregator",
+   "kind": "component",
+   "name": "Source aggregator",
+   "does": "Searches three places at once; keeps at most two Wikipedia results.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "search_all_sources"
+    }
+   ],
+   "onFailure": "A failed source contributes nothing.",
+   "inventory": [
+    "dep:py/httpx",
+    "dep:py/duckduckgo-search"
+   ]
+  },
+  {
+   "id": "svc.analyzer",
+   "kind": "component",
+   "name": "Stance analyser",
+   "does": "Asks whether each excerpt supports, contradicts or is neutral.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/evidence_analyzer.py",
+     "symbol": "_analyze_single"
+    }
+   ],
+   "onFailure": "Falls back to counting shared words."
+  },
+  {
+   "id": "svc.consensus",
+   "kind": "component",
+   "name": "Consensus calculator",
+   "does": "Weighted average of stances, capped, then multiplied by 0.98.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/consensus.py",
+     "symbol": "calculate_consensus"
+    }
+   ]
+  },
+  {
+   "id": "svc.cache",
+   "kind": "component",
+   "name": "Cache",
+   "does": "One-hour memory keyed by a hash of the lower-cased text.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/cache.py",
+     "symbol": "TrustLayerCache"
+    }
+   ],
+   "tech": "Redis if REDIS_URL is set, else in-process",
+   "onFailure": "Falls back to memory at start-up.",
+   "inventory": [
+    "dep:py/redis",
+    "env:REDIS_URL"
+   ]
+  },
+  {
+   "id": "svc.cloudant",
+   "kind": "component",
+   "name": "Cloudant writer",
+   "does": "Copies each scored result to a document database when configured.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "backend/services/cloudant_db.py",
+     "symbol": "save_verification_to_cloudant"
+    }
+   ],
+   "onFailure": "Logs the error and carries on.",
+   "inventory": [
+    "dep:py/ibmcloudant",
+    "dep:py/ibm-cloud-sdk-core"
+   ]
+  },
+  {
+   "id": "svc.apikey",
+   "kind": "component",
+   "name": "Optional key check",
+   "does": "Looks up a bearer key so the request can be logged against it.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "get_optional_api_key"
+    }
+   ]
+  },
+  {
+   "id": "ep.get.root",
+   "kind": "endpoint",
+   "name": "Root",
+   "does": "Names the service.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/main.py",
+     "symbol": "async def root"
+    }
+   ],
+   "inventory": [
+    "route:GET /"
+   ]
+  },
+  {
+   "id": "ep.get.health",
+   "kind": "endpoint",
+   "name": "Health",
+   "does": "Answers healthy without checking anything.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "health_check"
+    }
+   ],
+   "inventory": [
+    "route:GET /api/health"
+   ]
+  },
+  {
+   "id": "ep.post.verify",
+   "kind": "endpoint",
+   "name": "Verify",
+   "does": "Text in; score, label, claims and evidence out.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "verify_claim"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/verify"
+   ]
+  },
+  {
+   "id": "ep.get.history",
+   "kind": "endpoint",
+   "name": "History",
+   "does": "Recent stored verifications.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "get_history"
+    }
+   ],
+   "inventory": [
+    "route:GET /api/history"
+   ]
+  },
+  {
+   "id": "ep.get.auth.appid.login",
+   "kind": "endpoint",
+   "name": "Start sign-in",
+   "does": "Redirects to IBM App ID.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "appid_login"
+    }
+   ],
+   "inventory": [
+    "route:GET /api/auth/appid/login"
+   ]
+  },
+  {
+   "id": "ep.get.auth.appid.callback",
+   "kind": "endpoint",
+   "name": "Finish sign-in",
+   "does": "Exchanges the code, saves the user, issues a token.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "appid_callback"
+    }
+   ],
+   "inventory": [
+    "route:GET /api/auth/appid/callback"
+   ]
+  },
+  {
+   "id": "ep.post.auth.signup",
+   "kind": "endpoint",
+   "name": "Sign up",
+   "does": "Email and password account.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "def signup"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/auth/signup"
+   ]
+  },
+  {
+   "id": "ep.post.auth.login",
+   "kind": "endpoint",
+   "name": "Log in",
+   "does": "Password to token.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "def login"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/auth/login"
+   ]
+  },
+  {
+   "id": "ep.get.auth.keys",
+   "kind": "endpoint",
+   "name": "List keys",
+   "does": "Your keys with usage counts.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "get_api_keys"
+    }
+   ],
+   "inventory": [
+    "route:GET /api/auth/keys"
+   ]
+  },
+  {
+   "id": "ep.post.auth.keys",
+   "kind": "endpoint",
+   "name": "Create key",
+   "does": "New sk_live_ key.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "create_api_key"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/auth/keys"
+   ]
+  },
+  {
+   "id": "ep.delete.auth.keys.key_id",
+   "kind": "endpoint",
+   "name": "Delete key",
+   "does": "Removes the key and its logs.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "delete_api_key"
+    }
+   ],
+   "inventory": [
+    "route:DELETE /api/auth/keys/{key_id}"
+   ]
+  },
+  {
+   "id": "ep.post.auth.keys.key_id.regenerate",
+   "kind": "endpoint",
+   "name": "Regenerate key",
+   "does": "Replaces the key string.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "regenerate_api_key"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/auth/keys/{key_id}/regenerate"
+   ]
+  },
+  {
+   "id": "ep.get.auth.logs",
+   "kind": "endpoint",
+   "name": "Request logs",
+   "does": "Last 50 log rows for your keys.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "get_logs"
+    }
+   ],
+   "inventory": [
+    "route:GET /api/auth/logs"
+   ]
+  },
+  {
+   "id": "ep.post.speech.stt",
+   "kind": "endpoint",
+   "name": "Speech to text",
+   "does": "Audio in, transcript out.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "/stt"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/speech/stt"
+   ]
+  },
+  {
+   "id": "ep.post.speech.tts",
+   "kind": "endpoint",
+   "name": "Text to speech",
+   "does": "Text in, MP3 out.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "/tts"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/speech/tts"
+   ]
+  },
+  {
+   "id": "ep.post.nlu.analyze",
+   "kind": "endpoint",
+   "name": "Analyse language",
+   "does": "Sentiment, emotion, keywords, entities.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/nlu.py",
+     "symbol": "/analyze"
+    }
+   ],
+   "inventory": [
+    "route:POST /api/nlu/analyze"
+   ]
+  },
+  {
+   "id": "store.sqlite",
+   "kind": "store",
+   "name": "SQLite database",
+   "does": "Claims, verifications, evidence, users, keys and logs.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "create_async_engine"
+    }
+   ],
+   "tech": "SQLAlchemy async, aiosqlite",
+   "onFailure": "A failed save is logged and rolled back; the answer is still returned.",
+   "inventory": [
+    "dep:py/sqlalchemy",
+    "dep:py/aiosqlite",
+    "env:DATABASE_URL"
+   ]
+  },
+  {
+   "id": "table.claims",
+   "kind": "table",
+   "name": "Claim",
+   "does": "The text checked and its parsed parts.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "ClaimRecord"
+    }
+   ],
+   "inventory": [
+    "table:claims"
+   ]
+  },
+  {
+   "id": "table.verifications",
+   "kind": "table",
+   "name": "Verification",
+   "does": "Score, label and confidence.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "VerificationRecord"
+    }
+   ],
+   "inventory": [
+    "table:verifications"
+   ]
+  },
+  {
+   "id": "table.evidence",
+   "kind": "table",
+   "name": "Evidence",
+   "does": "One weighed source.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "EvidenceRecord"
+    }
+   ],
+   "inventory": [
+    "table:evidence"
+   ]
+  },
+  {
+   "id": "table.users",
+   "kind": "table",
+   "name": "User",
+   "does": "Identity and role.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "class User"
+    }
+   ],
+   "inventory": [
+    "table:users"
+   ]
+  },
+  {
+   "id": "table.api_keys",
+   "kind": "table",
+   "name": "API key",
+   "does": "A developer's key.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "class ApiKey"
+    }
+   ],
+   "inventory": [
+    "table:api_keys"
+   ]
+  },
+  {
+   "id": "table.api_logs",
+   "kind": "table",
+   "name": "API log",
+   "does": "One keyed request and its latency.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/database.py",
+     "symbol": "class ApiLog"
+    }
+   ],
+   "inventory": [
+    "table:api_logs"
+   ]
+  },
+  {
+   "id": "store.cache",
+   "kind": "store",
+   "name": "Result cache",
+   "does": "Whole responses for one hour.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/cache.py",
+     "symbol": "_fallback"
+    }
+   ],
+   "onFailure": "Lost on restart when in memory."
+  },
+  {
+   "id": "store.cloudant",
+   "kind": "store",
+   "name": "credify_verifications",
+   "does": "Optional copy of each scored result.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "backend/services/cloudant_db.py",
+     "symbol": "DB_NAME"
+    }
+   ],
+   "tech": "IBM Cloudant",
+   "inventory": [
+    "store:cloudant/credify_verifications",
+    "env:IBM_CLOUDANT_APIKEY",
+    "env:IBM_CLOUDANT_URL"
+   ]
+  },
+  {
+   "id": "store.browser",
+   "kind": "store",
+   "name": "Browser storage",
+   "does": "Last selection, page address, title and last result.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "chrome.storage.local.set"
+    }
+   ]
+  },
+  {
+   "id": "x.gemini",
+   "kind": "external",
+   "name": "Google Gemini",
+   "does": "Extracts claims and judges stance.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/claim_extractor.py",
+     "symbol": "genai"
+    }
+   ],
+   "onFailure": "Extraction keeps the raw text; stance falls back to word overlap."
+  },
+  {
+   "id": "x.ddg",
+   "kind": "external",
+   "name": "DuckDuckGo",
+   "does": "News and web results.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "DDGS"
+    }
+   ],
+   "onFailure": "No results from this source."
+  },
+  {
+   "id": "x.wikipedia",
+   "kind": "external",
+   "name": "Wikipedia",
+   "does": "Search snippets and one article summary.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "search_wikipedia"
+    }
+   ],
+   "onFailure": "No results from this source.",
+   "inventory": [
+    "host:en.wikipedia.org"
+   ]
+  },
+  {
+   "id": "x.factcheck",
+   "kind": "external",
+   "name": "Google Fact Check",
+   "does": "Published fact-check ratings. Called with no API key.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "factchecktools"
+    }
+   ],
+   "onFailure": "Non-200 replies are ignored.",
+   "inventory": [
+    "host:factchecktools.googleapis.com"
+   ]
+  },
+  {
+   "id": "x.appid",
+   "kind": "external",
+   "name": "IBM App ID",
+   "does": "Signs developers in.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "IBM_APPID_OAUTH_SERVER_URL"
+    }
+   ],
+   "onFailure": "Sign-in returns an error.",
+   "inventory": [
+    "env:IBM_APPID_CLIENT_ID",
+    "env:IBM_APPID_TENANT_ID",
+    "env:IBM_APPID_SECRET",
+    "env:IBM_APPID_OAUTH_SERVER_URL",
+    "env:FRONTEND_URL"
+   ]
+  },
+  {
+   "id": "x.stt",
+   "kind": "external",
+   "name": "Watson Speech to Text",
+   "does": "Transcribes the Playground microphone.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "SpeechToTextV1"
+    }
+   ],
+   "onFailure": "Returns 500.",
+   "inventory": [
+    "env:IBM_STT_API_KEY",
+    "env:IBM_STT_URL"
+   ]
+  },
+  {
+   "id": "x.tts",
+   "kind": "external",
+   "name": "Watson Text to Speech",
+   "does": "Reads the reasoning aloud.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "TextToSpeechV1"
+    }
+   ],
+   "onFailure": "Returns 500.",
+   "inventory": [
+    "env:IBM_TTS_API_KEY",
+    "env:IBM_TTS_URL"
+   ]
+  },
+  {
+   "id": "x.nlu",
+   "kind": "external",
+   "name": "Watson Language",
+   "does": "Sentiment and entities.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/nlu.py",
+     "symbol": "NaturalLanguageUnderstandingV1"
+    }
+   ],
+   "onFailure": "Returns empty insights with a message.",
+   "inventory": [
+    "env:IBM_NLU_API_KEY",
+    "env:IBM_NLU_URL"
+   ]
+  },
+  {
+   "id": "host.render",
+   "kind": "environment",
+   "name": "Render",
+   "does": "Runs the API.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "render.yaml",
+     "symbol": "uvicorn"
+    }
+   ]
+  },
+  {
+   "id": "host.vercel",
+   "kind": "environment",
+   "name": "Vercel",
+   "does": "Serves the site and Studio.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/package.json",
+     "symbol": "next build"
+    }
+   ]
+  },
+  {
+   "id": "env.compose",
+   "kind": "environment",
+   "name": "Docker Compose (local)",
+   "does": "API on 8001, static files via nginx on 8000.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "docker-compose.yml",
+     "symbol": "nginx:alpine"
+    }
+   ],
+   "inventory": [
+    "container:frontend"
+   ]
+  },
+  {
+   "id": "lib.site",
+   "kind": "library",
+   "name": "Site libraries",
+   "does": "React, Next.js, Framer Motion and helpers.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/package.json",
+     "symbol": "framer-motion"
+    }
+   ],
+   "inventory": [
+    "dep:npm/@radix-ui/react-dialog",
+    "dep:npm/@radix-ui/react-tooltip",
+    "dep:npm/clsx",
+    "dep:npm/framer-motion",
+    "dep:npm/lucide-react",
+    "dep:npm/next",
+    "dep:npm/react",
+    "dep:npm/react-dom",
+    "dep:npm/tailwind-merge"
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "person.reader->app.extension",
+   "from": "person.reader",
+   "to": "app.extension",
+   "carries": "a selected sentence",
+   "protocol": "right-click or popup",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "onClicked"
+    }
+   ]
+  },
+  {
+   "id": "person.developer->app.studio",
+   "from": "person.developer",
+   "to": "app.studio",
+   "carries": "keys and test claims",
+   "protocol": "browser",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "setupNavigation"
+    }
+   ]
+  },
+  {
+   "id": "person.reader->app.site",
+   "from": "person.reader",
+   "to": "app.site",
+   "carries": "visits",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/src/app/page.tsx",
+     "symbol": "Home"
+    }
+   ]
+  },
+  {
+   "id": "app.extension->app.api",
+   "from": "app.extension",
+   "to": "app.api",
+   "carries": "POST /api/verify {text, url}",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "/api/verify"
+    }
+   ]
+  },
+  {
+   "id": "app.studio->app.api",
+   "from": "app.studio",
+   "to": "app.api",
+   "carries": "verify, keys, logs, speech",
+   "protocol": "HTTPS, bearer token",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "API_BASE"
+    }
+   ]
+  },
+  {
+   "id": "app.site->app.studio",
+   "from": "app.site",
+   "to": "app.studio",
+   "carries": "link to Studio",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "landing/src/components/nav/Nav.tsx",
+     "symbol": "/platform/index.html"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.gemini",
+   "from": "app.api",
+   "to": "x.gemini",
+   "carries": "text and excerpts",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/claim_extractor.py",
+     "symbol": "generate_content"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.ddg",
+   "from": "app.api",
+   "to": "x.ddg",
+   "carries": "first eight words",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "ddgs.news"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.wikipedia",
+   "from": "app.api",
+   "to": "x.wikipedia",
+   "carries": "the claim",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "srsearch"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.factcheck",
+   "from": "app.api",
+   "to": "x.factcheck",
+   "carries": "the claim",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/services/source_aggregator.py",
+     "symbol": "claims:search"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.appid",
+   "from": "app.api",
+   "to": "x.appid",
+   "carries": "sign-in code",
+   "protocol": "OAuth 2.0 over HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "authorization_code"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.stt",
+   "from": "app.api",
+   "to": "x.stt",
+   "carries": "audio",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "recognize"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.tts",
+   "from": "app.api",
+   "to": "x.tts",
+   "carries": "reasoning text",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/speech.py",
+     "symbol": "synthesize"
+    }
+   ]
+  },
+  {
+   "id": "app.api->x.nlu",
+   "from": "app.api",
+   "to": "x.nlu",
+   "carries": "claim text",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/nlu.py",
+     "symbol": "service.analyze"
+    }
+   ]
+  },
+  {
+   "id": "app.api->store.sqlite",
+   "from": "app.api",
+   "to": "store.sqlite",
+   "carries": "claim, verdict, evidence",
+   "protocol": "SQL",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "session.add(claim_record)"
+    }
+   ]
+  },
+  {
+   "id": "app.api->store.cache",
+   "from": "app.api",
+   "to": "store.cache",
+   "carries": "response, 1 hour",
+   "protocol": "Redis or memory",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "cache.set"
+    }
+   ]
+  },
+  {
+   "id": "app.api->store.cloudant",
+   "from": "app.api",
+   "to": "store.cloudant",
+   "carries": "result document",
+   "protocol": "HTTPS",
+   "mode": "data",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "save_verification_to_cloudant"
+    }
+   ]
+  },
+  {
+   "id": "ext.content->store.browser",
+   "from": "ext.content",
+   "to": "store.browser",
+   "carries": "selection, address, title",
+   "protocol": "chrome.storage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/content.js",
+     "symbol": "selectedText"
+    }
+   ]
+  },
+  {
+   "id": "ext.popup->app.api",
+   "from": "ext.popup",
+   "to": "app.api",
+   "carries": "POST /api/verify {text}",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/popup.js",
+     "symbol": "/api/verify"
+    }
+   ]
+  },
+  {
+   "id": "ext.popup->api.router.speech",
+   "from": "ext.popup",
+   "to": "api.router.speech",
+   "carries": "POST /api/speech/tts",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/popup.js",
+     "symbol": "/api/speech/tts"
+    }
+   ]
+  },
+  {
+   "id": "ext.background->api.router.verify",
+   "from": "ext.background",
+   "to": "api.router.verify",
+   "carries": "POST /api/verify",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "/api/verify"
+    }
+   ]
+  },
+  {
+   "id": "ext.background->ext.content",
+   "from": "ext.background",
+   "to": "ext.content",
+   "carries": "show loading, result or error",
+   "protocol": "tabs message",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "tabs.sendMessage"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.apikey",
+   "from": "api.router.verify",
+   "to": "svc.apikey",
+   "carries": "get_optional_api_key",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "get_optional_api_key"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.cache",
+   "from": "api.router.verify",
+   "to": "svc.cache",
+   "carries": "cache.get",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "cache.get"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.extractor",
+   "from": "api.router.verify",
+   "to": "svc.extractor",
+   "carries": "extract_claims",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "extract_claims"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.aggregator",
+   "from": "api.router.verify",
+   "to": "svc.aggregator",
+   "carries": "search_all_sources",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "search_all_sources"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.analyzer",
+   "from": "api.router.verify",
+   "to": "svc.analyzer",
+   "carries": "analyze_evidence",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "analyze_evidence"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.consensus",
+   "from": "api.router.verify",
+   "to": "svc.consensus",
+   "carries": "calculate_consensus",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "calculate_consensus"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->svc.cloudant",
+   "from": "api.router.verify",
+   "to": "svc.cloudant",
+   "carries": "save_verification_to_cloudant",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "save_verification_to_cloudant"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->store.sqlite",
+   "from": "api.router.verify",
+   "to": "store.sqlite",
+   "carries": "claim, verdict, evidence",
+   "protocol": "SQL",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "session.add(claim_record)"
+    }
+   ]
+  },
+  {
+   "id": "api.router.verify->store.cache",
+   "from": "api.router.verify",
+   "to": "store.cache",
+   "carries": "response, 1 hour",
+   "protocol": "function call",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/verify.py",
+     "symbol": "cache.set"
+    }
+   ]
+  }
+ ]
+}

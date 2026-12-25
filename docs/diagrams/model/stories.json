@@ -1,0 +1,903 @@
+[
+ {
+  "id": "tour",
+  "title": "Grand tour",
+  "audience": "everyone",
+  "chapters": [
+   {
+    "title": "The sentence",
+    "question": "What is the product for?",
+    "answer": "To tell a reader how far a sentence is supported, and by whom.",
+    "steps": [
+     {
+      "view": "overview",
+      "focus": [
+       "person.reader"
+      ],
+      "caption": "Someone reads a confident sentence and cannot tell whether it is true.",
+      "notes": "Open on the reader.",
+      "packets": []
+     },
+     {
+      "view": "overview",
+      "focus": [
+       "app.extension",
+       "app.api"
+      ],
+      "caption": "They highlight it. Credify searches, weighs what it finds, and returns a score.",
+      "notes": "The heartbeat in one line.",
+      "packets": [
+       {
+        "edge": "person.reader->app.extension",
+        "label": "a sentence",
+        "type": "request"
+       },
+       {
+        "edge": "app.extension->app.api",
+        "label": "POST /api/verify",
+        "type": "request"
+       }
+      ]
+     },
+     {
+      "view": "context",
+      "focus": [
+       "app.api"
+      ],
+      "caption": "Around the API stand search engines, a language model and IBM services.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "Inside",
+    "question": "What is it made of?",
+    "answer": "Three front doors and one FastAPI engine.",
+    "steps": [
+     {
+      "view": "containers",
+      "focus": [
+       "app.extension",
+       "app.studio",
+       "app.site"
+      ],
+      "caption": "Readers use the extension. Developers use Studio. The site explains both.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "containers",
+      "focus": [
+       "app.api",
+       "store.sqlite",
+       "store.cache"
+      ],
+      "caption": "One API does the work, with a database and a one-hour cache behind it.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "backend",
+      "focus": [
+       "api.router.verify"
+      ],
+      "caption": "One router conducts the run, calling each collaborator in turn.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "A first day",
+    "question": "What does a new user meet?",
+    "answer": "A tooltip for readers; keys and a playground for developers.",
+    "steps": [
+     {
+      "view": "wireframes",
+      "focus": [
+       "ext.loading",
+       "ext.result"
+      ],
+      "caption": "A reader sees the sentence held, then a score, a label and a confidence.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "wireframes",
+      "focus": [
+       "ext.sidebar"
+      ],
+      "caption": "View Details opens one card per source, with its stance and link.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "signin",
+      "focus": [
+       "studio.auth",
+       "x.appid"
+      ],
+      "caption": "A developer signs in through IBM App ID and receives a week-long token.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "apikey",
+      "focus": [
+       "table.api_keys"
+      ],
+      "caption": "They make a key. Requests carrying it are logged with their latency.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "The heartbeat",
+    "question": "How does a sentence become a number?",
+    "answer": "Extract, search, judge, weigh, cap, label.",
+    "steps": [
+     {
+      "view": "heartbeat",
+      "focus": [
+       "ext.background",
+       "api.router.verify"
+      ],
+      "caption": "The extension sends the sentence and the page address.",
+      "notes": "",
+      "packets": [
+       {
+        "edge": "ext.background->api.router.verify",
+        "label": "text, url",
+        "type": "request"
+       }
+      ]
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "svc.cache"
+      ],
+      "caption": "Asked before within the hour? The stored answer returns at once.",
+      "notes": "",
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.cache",
+        "label": "hash",
+        "type": "request"
+       }
+      ]
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "svc.extractor",
+       "x.gemini"
+      ],
+      "caption": "Gemini splits the text into claims. Only the first is checked.",
+      "notes": "State this limit plainly.",
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.extractor",
+        "label": "text",
+        "type": "request"
+       }
+      ]
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "svc.aggregator",
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
+      ],
+      "caption": "DuckDuckGo, Wikipedia and Google Fact Check are searched at the same time.",
+      "notes": "",
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.aggregator",
+        "label": "claim",
+        "type": "request"
+       }
+      ]
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "svc.analyzer",
+       "x.gemini"
+      ],
+      "caption": "Each excerpt is judged: supports, contradicts or neutral, with a relevance.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "weights",
+      "focus": [
+       "svc.consensus"
+      ],
+      "caption": "A government page counts 0.95. An ordinary web page counts 0.30.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "score",
+      "focus": [
+       "svc.consensus"
+      ],
+      "caption": "Weighted stances are averaged, capped by source quality, then multiplied by 0.98.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "store.sqlite",
+       "store.cache"
+      ],
+      "caption": "The verdict is stored, cached, and drawn on the reader's page.",
+      "notes": "",
+      "packets": [
+       {
+        "edge": "api.router.verify->store.sqlite",
+        "label": "verdict",
+        "type": "write"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Where data lives",
+    "question": "What is kept, and where?",
+    "answer": "SQLite, a cache, the browser, and optionally Cloudant.",
+    "steps": [
+     {
+      "view": "er",
+      "focus": [
+       "table.claims",
+       "table.verifications",
+       "table.evidence"
+      ],
+      "caption": "Each scored claim keeps its verdict and every weighed source.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "dataflow",
+      "focus": [
+       "x.gemini",
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
+      ],
+      "caption": "The selected words leave the browser and reach outside search and model services.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "lifecycle",
+      "focus": [
+       "store.cache",
+       "store.sqlite"
+      ],
+      "caption": "The cache forgets after an hour. The database keeps its records.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "Trust",
+    "question": "Can the number be trusted?",
+    "answer": "It reflects the sources found and how they were read, no more.",
+    "steps": [
+     {
+      "view": "failures",
+      "focus": [
+       "svc.analyzer"
+      ],
+      "caption": "If Gemini fails, shared words decide the stance. The score still looks confident.",
+      "notes": "Verified in a stubbed run: a label of Verified from word overlap alone.",
+      "packets": []
+     },
+     {
+      "view": "claims",
+      "focus": [
+       "site.status",
+       "site.docs"
+      ],
+      "caption": "Some things the site shows are not in the code: live uptime, signatures, batch.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "Something breaks",
+    "question": "What if a service is down?",
+    "answer": "Most failures degrade quietly; speech returns errors.",
+    "steps": [
+     {
+      "view": "integrations",
+      "focus": [
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
+      ],
+      "caption": "A silent source contributes nothing. With none, the answer is Not Verifiable.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "failures",
+      "focus": [
+       "store.sqlite",
+       "store.cloudant"
+      ],
+      "caption": "A failed save is logged, and the reader still gets an answer.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "Shipping",
+    "question": "How does a change reach readers?",
+    "answer": "A merge to main redeploys; no tests stand between.",
+    "steps": [
+     {
+      "view": "deployment",
+      "focus": [
+       "host.render",
+       "host.vercel"
+      ],
+      "caption": "Render runs the API. Vercel serves the site and Studio.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "release",
+      "focus": [
+       "host.vercel"
+      ],
+      "caption": "Nothing checks a change automatically before it goes live.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "quality",
+      "focus": [
+       "app.api"
+      ],
+      "caption": "There are no automated tests. The test files call real services by hand.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "What is next",
+    "question": "What is planned?",
+    "answer": "The README's second version: none of it is in the code.",
+    "steps": [
+     {
+      "view": "claims",
+      "focus": [
+       "site.docs"
+      ],
+      "caption": "Multi-model checking, hosted nodes and image analysis are listed as future work.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "overview",
+      "focus": [
+       "app.api"
+      ],
+      "caption": "Today: one model, one claim per request, three places searched.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pitch",
+  "title": "Five minutes, no jargon",
+  "audience": "non-technical",
+  "chapters": [
+   {
+    "title": "The problem",
+    "question": "Why does this exist?",
+    "answer": "Readers need a quick second opinion.",
+    "steps": [
+     {
+      "view": "overview",
+      "focus": [
+       "person.reader"
+      ],
+      "caption": "You read a bold claim online. Checking it properly takes longer than you have.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "The idea",
+    "question": "What do you do?",
+    "answer": "Highlight and ask.",
+    "steps": [
+     {
+      "view": "journey",
+      "focus": [
+       "person.reader",
+       "ext.loading"
+      ],
+      "caption": "You highlight the sentence, right-click and ask Credify.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "journey",
+      "focus": [
+       "ext.result"
+      ],
+      "caption": "A moment later you see a score out of a hundred and a plain label.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "The weighing",
+    "question": "Where does the number come from?",
+    "answer": "From sources, weighted by where they come from.",
+    "steps": [
+     {
+      "view": "weights",
+      "focus": [
+       "svc.consensus"
+      ],
+      "caption": "It looks for sources, asks whether each agrees, and gives official ones more weight.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "wireframes",
+      "focus": [
+       "ext.sidebar"
+      ],
+      "caption": "You can open every source and judge for yourself.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "The limits",
+    "question": "What should you remember?",
+    "answer": "It is a guide, not a ruling.",
+    "steps": [
+     {
+      "view": "failures",
+      "focus": [
+       "svc.analyzer"
+      ],
+      "caption": "If its language model is unavailable, it matches words instead, so read the sources.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "onboarding",
+  "title": "New engineer",
+  "audience": "engineer",
+  "chapters": [
+   {
+    "title": "The map",
+    "question": "Where do I start?",
+    "answer": "backend/routers/verify.py.",
+    "steps": [
+     {
+      "view": "repo",
+      "focus": [
+       "app.api"
+      ],
+      "caption": "Four folders: backend, extension, platform and landing.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "containers",
+      "focus": [
+       "app.api"
+      ],
+      "caption": "Start at the API. Everything else calls it or explains it.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "backend",
+      "focus": [
+       "api.router.verify"
+      ],
+      "caption": "Read verify_claim in backend/routers/verify.py from top to bottom.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "The score",
+    "question": "Where is the logic?",
+    "answer": "config.py and services/consensus.py.",
+    "steps": [
+     {
+      "view": "weights",
+      "focus": [
+       "svc.consensus"
+      ],
+      "caption": "Weights and thresholds are constants in backend/config.py.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "score",
+      "focus": [
+       "svc.consensus"
+      ],
+      "caption": "The formula is calculate_consensus in backend/services/consensus.py.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   },
+   {
+    "title": "Making a change",
+    "question": "How do I ship safely?",
+    "answer": "Run locally with your own keys, then check by hand.",
+    "steps": [
+     {
+      "view": "environments",
+      "focus": [
+       "env.compose"
+      ],
+      "caption": "Docker Compose serves the API on 8001 and static files on 8000.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "repo",
+      "focus": [
+       "app.studio"
+      ],
+      "caption": "Studio exists twice: edit platform, then copy it into landing/public/platform.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "repo",
+      "focus": [
+       "app.extension"
+      ],
+      "caption": "The downloadable zip is built by hand and is behind the source.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "release",
+      "focus": [
+       "host.vercel"
+      ],
+      "caption": "Merging to main deploys, so test before you merge.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flow-verify",
+  "title": "Verify from any page",
+  "audience": "everyone",
+  "chapters": [
+   {
+    "title": "Highlight to verdict",
+    "question": "What happens after the right-click?",
+    "answer": "A tooltip with a score arrives, or an error.",
+    "steps": [
+     {
+      "view": "heartbeat",
+      "focus": [
+       "ext.content",
+       "ext.background"
+      ],
+      "caption": "The page shows the sentence held while the service worker calls the API.",
+      "notes": "",
+      "packets": [
+       {
+        "edge": "ext.background->ext.content",
+        "label": "showLoading",
+        "type": "event"
+       }
+      ]
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "api.router.verify",
+       "svc.extractor"
+      ],
+      "caption": "The router checks the cache, then asks for claims.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "svc.aggregator",
+       "svc.analyzer"
+      ],
+      "caption": "Sources arrive together; each is judged one after another.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "heartbeat",
+      "focus": [
+       "svc.consensus"
+      ],
+      "caption": "The stances settle into one score and a label.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "wireframes",
+      "focus": [
+       "ext.result",
+       "ext.error"
+      ],
+      "caption": "The tooltip shows the verdict. If the call fails, it says so and leaves.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flow-popup",
+  "title": "Verify from the popup",
+  "audience": "engineer",
+  "chapters": [
+   {
+    "title": "The popup",
+    "question": "How is it different?",
+    "answer": "It calls the API itself and can read the reasoning aloud.",
+    "steps": [
+     {
+      "view": "popup",
+      "focus": [
+       "ext.popup"
+      ],
+      "caption": "The popup is prefilled with the last selection and calls the API directly.",
+      "notes": "",
+      "packets": [
+       {
+        "edge": "ext.popup->app.api",
+        "label": "text",
+        "type": "request"
+       }
+      ]
+     },
+     {
+      "view": "popup",
+      "focus": [
+       "api.router.speech",
+       "x.tts"
+      ],
+      "caption": "The speaker button sends the reasoning to Watson and plays the audio.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flow-playground",
+  "title": "Try a claim in Studio",
+  "audience": "developer",
+  "chapters": [
+   {
+    "title": "The Playground",
+    "question": "What does a developer see?",
+    "answer": "The verdict, raw JSON and an optional language reading.",
+    "steps": [
+     {
+      "view": "playground",
+      "focus": [
+       "studio.playground"
+      ],
+      "caption": "The developer picks a key and types a claim, or holds the microphone.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "playground",
+      "focus": [
+       "app.api",
+       "x.nlu"
+      ],
+      "caption": "Verification and language analysis run side by side. The second never changes the score.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "playground",
+      "focus": [
+       "studio.logs"
+      ],
+      "caption": "The request appears in Logs with its label, score and latency.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flow-signin",
+  "title": "Sign in",
+  "audience": "developer",
+  "chapters": [
+   {
+    "title": "Signing in",
+    "question": "Who checks the password?",
+    "answer": "IBM App ID; the API then issues its own token.",
+    "steps": [
+     {
+      "view": "signin",
+      "focus": [
+       "studio.auth"
+      ],
+      "caption": "Studio sends the developer to the API, which redirects to IBM App ID.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "signin",
+      "focus": [
+       "x.appid",
+       "api.router.auth"
+      ],
+      "caption": "The API exchanges the returned code for identity tokens.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "signin",
+      "focus": [
+       "table.users"
+      ],
+      "caption": "The person is saved with a role, and Studio receives a seven-day token.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flow-keys",
+  "title": "Make and retire a key",
+  "audience": "developer",
+  "chapters": [
+   {
+    "title": "API keys",
+    "question": "What can happen to a key?",
+    "answer": "Create, regenerate, delete.",
+    "steps": [
+     {
+      "view": "apikey",
+      "focus": [
+       "ep.post.auth.keys"
+      ],
+      "caption": "Creating a key produces a new string that starts sk_live_.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "apikey",
+      "focus": [
+       "ep.post.auth.keys.key_id.regenerate"
+      ],
+      "caption": "Regenerating replaces the string at once.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "apikey",
+      "focus": [
+       "ep.delete.auth.keys.key_id"
+      ],
+      "caption": "Deleting removes the key and its log rows.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "drill",
+  "title": "Failure drill",
+  "audience": "engineer",
+  "chapters": [
+   {
+    "title": "Pull the plug",
+    "question": "What survives an outage?",
+    "answer": "Verification limps on; speech and sign-in stop.",
+    "steps": [
+     {
+      "view": "failures",
+      "focus": [
+       "svc.extractor"
+      ],
+      "caption": "Gemini gone: the whole text becomes one claim.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "failures",
+      "focus": [
+       "svc.analyzer"
+      ],
+      "caption": "Stances now come from shared words and a short list of denial terms.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "integrations",
+      "focus": [
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
+      ],
+      "caption": "All three sources gone: Not Verifiable, score zero.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "integrations",
+      "focus": [
+       "x.appid",
+       "x.stt",
+       "x.tts"
+      ],
+      "caption": "Sign-in and speech return errors; verification still answers.",
+      "notes": "",
+      "packets": []
+     },
+     {
+      "view": "containers",
+      "focus": [
+       "app.api"
+      ],
+      "caption": "API gone: every client shows an error. Nothing is queued.",
+      "notes": "",
+      "packets": []
+     }
+    ]
+   }
+  ]
+ }
+]
