@@ -86,6 +86,13 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
       await visit(page, `/story/${s.id}/${i}`);
       await assess(`story-${s.id}-${i}`, size[0] >= 1440 ? 16 : 11);
       forward.push(await page.evaluate(signature));
+      const missing = await page.evaluate(([id, i]) => {
+        const s = window.ATLAS.stories.find((x) => x.id === id);
+        const step = s.chapters.flatMap((c) => [null, ...c.steps, null])[i];
+        const has = (k) => document.querySelector(`#stage [data-el="${k}"], #stage [data-node="${k}"]`);
+        return step ? [...step.focus, ...(step.mark || [])].filter((k) => !has(k)) : [];
+      }, [s.id, i]);
+      if (missing.length) fails.push(`${tag} story ${s.id}/${i}: not drawn: ${missing.join(', ')}`);
       if (await page.evaluate(() => { const svg = document.querySelector('#stage .stage svg'); return svg && !svg.querySelector('.node.on, .edge.on'); })) fails.push(`${tag} story ${s.id}/${i}: nothing is lit`);
       const caption = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.card p') || document.querySelector('#caption p')).fontSize));
       if (caption < 24) fails.push(`${tag} story ${s.id}/${i}: caption ${caption}px`);

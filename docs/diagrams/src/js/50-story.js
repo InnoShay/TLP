@@ -33,7 +33,7 @@ function paint(i) {
   stopPlay(); stopPlay = () => {};
   if (f.card) {
     story.view = null;
-    stage.innerHTML = `<div class="card">${motif()}<div class="caps">${esc(story.s.title)} · Chapter ${f.ci + 1} of ${story.s.chapters.length}</div><h2 class="enter">${esc(f.card === 'q' ? f.c.title : 'The answer')}</h2><p class="enter">${esc(frameText(f))}</p></div>`;
+    stage.innerHTML = `<div class="card">${motif()}<div class="caps">${esc(story.s.title)} · Chapter ${f.ci + 1} of ${story.s.chapters.length}</div><h2 class="enter">${esc(f.card === 'q' ? f.c.title : f.c.answer)}</h2><p class="enter">${esc(f.card === 'q' ? f.c.question : f.c.question + ' That is the answer.')}</p></div>`;
   } else {
     const st = f.step;
     if (story.view !== st.view) {
@@ -41,14 +41,14 @@ function paint(i) {
       glide(renderPlate(stage, st.view), before);
       story.view = st.view;
     }
-    const svg = $('.stage svg', stage), focus = new Set(st.focus), done = st.focus.includes('svc.consensus') || st.focus.includes('store.sqlite'), sent = new Set((st.packets || []).map((p) => p.edge));
-    $$('.node', svg).forEach((n) => n.classList.toggle('on', focus.has(n.dataset.el)));
+    const svg = $('.stage svg', stage), focus = new Set(st.focus), done = st.focus.includes('svc.consensus') || st.focus.includes('store.sqlite'), marks = new Set(st.mark || []), sent = new Set((st.packets || []).map((p) => p.edge));
+    $$('.node', svg).forEach((n) => n.classList.toggle('on', focus.has(n.dataset.el) || marks.has(n.dataset.node)));
     const edges = $$('.edge', svg);
     // Named routes light by name; unnamed ones (calls made inside one service) light when both ends are in focus.
     const on = edges.filter((e) => (sent.size && e.dataset.edge ? sent.has(e.dataset.edge) : focus.has(e.dataset.from) && focus.has(e.dataset.to)));
     edges.forEach((e) => e.classList.toggle('on', on.includes(e)));
     on.forEach((e) => { focus.add(e.dataset.from); focus.add(e.dataset.to); });
-    svg.classList.toggle('dim', focus.size > 0);
+    svg.classList.toggle('dim', focus.size + marks.size > 0);
     $$('.node', svg).forEach((n) => { if (focus.has(n.dataset.el)) n.classList.add('on'); });
     svg.dataset.stage = done ? 'done' : 'working';
     $$('[data-el="ext.loading"], [data-el="ext.result"]', svg).forEach((n) => n.classList.toggle('on', st.view === 'heartbeat' ? done === (n.dataset.el === 'ext.result') : focus.has(n.dataset.el)));

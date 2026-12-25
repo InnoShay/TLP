@@ -57,6 +57,7 @@ svg text{fill:var(--text);font-family:var(--sans)}
 .muted{fill:var(--muted)}.accent{fill:var(--accent)}
 .shape{fill:var(--surface);stroke:var(--rule);stroke-width:1}
 .shape.bare{fill:none}
+.node.row .shape.main{stroke:none;fill:transparent}
 .row .shape.main{stroke:none;fill:transparent}
 .st-partial .shape.main{stroke-dasharray:18 4}
 .st-planned .shape.main{stroke-dasharray:8 6}
@@ -82,7 +83,7 @@ svg text{fill:var(--text);font-family:var(--sans)}
 .edge path.head{fill:var(--rule);stroke:none}
 .edge.on path.head{fill:var(--pig)}
 .edge circle.head{fill:var(--rule)}.edge.on circle.head{fill:var(--pig)}
-.ty-request{--pig:var(--request)}.ty-response{--pig:var(--response)}.ty-event{--pig:var(--event)}.ty-write{--pig:var(--write)}.ty-error{--pig:var(--error)}
+.ty-request,.ty-flow,.ty-rel{--pig:var(--request)}.ty-response{--pig:var(--response)}.ty-event{--pig:var(--event)}.ty-write{--pig:var(--write)}.ty-error{--pig:var(--error)}
 .label-bg{fill:var(--canvas)}
 /* What is not in play recedes by colour, so it stays readable. */
 .dim .node:not(.on) text,.dim .edge:not(.on) text,.hovering .node:not(.near) text,.hovering .edge:not(.near) text{fill:var(--muted)}
@@ -127,7 +128,7 @@ svg text{fill:var(--text);font-family:var(--sans)}
 #story .plate{padding:18px 48px 4px;grid-template-rows:auto 1fr}
 #story .plate header h2{font-size:32px;margin:0 0 12px}#story .plate header p,#story .plate header .caps,#story .legend{display:none}
 #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#caption{display:grid;grid-template-columns:230px 1fr 230px;gap:16px;align-items:center;padding:8px 32px 12px;border-top:1px solid var(--hairline);min-height:108px}
+#caption{display:grid;grid-template-columns:170px 1fr 170px;gap:12px;align-items:center;padding:8px 32px 12px;border-top:1px solid var(--hairline);min-height:108px}
 #caption p{font:500 30px/1.25 var(--serif);text-align:center;max-width:36em;margin:auto;text-wrap:balance}
 #caption .ctl{display:flex;justify-content:flex-end;gap:14px}
 #speaker{position:fixed;right:20px;top:20px;width:340px;background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:18px;z-index:9}#speaker p{margin:6px 0 14px}

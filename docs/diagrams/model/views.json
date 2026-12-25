@@ -112,7 +112,8 @@
    "x.appid",
    "x.stt",
    "x.tts",
-   "x.nlu"
+   "x.nlu",
+   "store.cloudant"
   ]
  },
  {
