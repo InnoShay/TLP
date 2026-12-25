@@ -146,8 +146,8 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
   await visit(page, '/timelapse');
-  await page.waitForTimeout(9000);
-  expect((await page.textContent('.mode > header p')).startsWith('By 7 to 8 May'), 'time-lapse does not reach its last frame');
+  const arrived = await page.waitForFunction(() => document.querySelector('.mode > header p').textContent.startsWith('By 7 to 8 May'), null, { timeout: 30000, polling: 250 }).then(() => true, () => false);
+  expect(arrived, 'time-lapse does not reach its last frame');
   await visit(page, '/exploded');
   await page.hover('.node[data-el="app.api"]');
   expect(await page.locator('.riser.near').count() > 0, 'exploded view hover lights no route');
