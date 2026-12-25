@@ -53,8 +53,8 @@ function drawWorld(svg) {
       if (n.dive) text(label, n.x + n.w / 2, n.y + n.h - 40, 'Choose to dive in', 'map-sub', { anchor: 'middle' });
     }
     el('rect', { x: n.x - 12, y: n.y - 20, width: n.w + 24, height: n.h + 32, rx: 8, class: 'focus-rule' }, g);
-    if (e.kind !== 'external' && e.kind !== 'store') text(names, n.x + n.w / 2, n.dive ? n.y + 150 : e.kind === 'person' ? n.y + n.h + 60 : n.y + n.h / 2 + 12, nameOf(e), 'far', { anchor: 'middle' });
-    else text(names, n.x + n.w / 2, n.y + n.h / 2 + 14, FAR_NAMES[n.id] || nameOf(e), 'far', { anchor: 'middle' });
+    if (e.kind !== 'external' && e.kind !== 'store') text(names, n.x + n.w / 2, n.dive ? n.y + 150 : e.kind === 'person' ? n.y + n.h + 60 : n.y + n.h / 2 + 12, nameOf(e), 'far', { anchor: 'middle' }).dataset.w = n.w;
+    else text(names, n.x + n.w / 2, n.y + n.h / 2 + 14, FAR_NAMES[n.id] || nameOf(e), 'far', { anchor: 'middle' }).dataset.w = n.w;
   }
   for (const c of MAP.inner) {
     const e = E.get(c.id);
@@ -82,8 +82,10 @@ function showMap(r) {
   let cam = mapCam || all(), fly = () => {}, vel = [0, 0];
   const apply = () => {
     const [bw, bh] = size(), [cx, cy, w] = cam, ht = w * bh / bw, k = bw / w;
-    svg.style.setProperty('--u', 1 / k);
-    const inside = k >= 0.52 && MAP.districts.find((z) => cx > z.x && cx < z.x + z.w && cy > z.y && cy < z.y + z.h);
+    // Far names stay readable but never wider than their box; far arrowheads keep their direction visible.
+    $$('.t-far', svg).forEach((t) => { t.style.fontSize = `${Math.max(11.2 / k, Math.min(14 / k, (t.dataset.w - 24) / (t.textContent.length * 0.56)))}px`; });
+    $$('.lv-far-routes .head', svg).forEach((a) => { a.dataset.base ||= a.getAttribute('transform'); a.setAttribute('transform', `${a.dataset.base} scale(${Math.max(1, 0.75 / k)})`); });
+    const inside = k >= 0.52 && MAP.districts.find((z) => cx > z.x && cx < z.x + z.w && cy > z.y && cy < z.y + z.h && z.w * k > bw * 0.5);
     $('#here').textContent = inside ? inside.label : '';
     svg.setAttribute('viewBox', `${cx - w / 2} ${cy - ht / 2} ${w} ${ht}`);
     for (const [name, on] of [['far', k < 0.52], ['far-routes', k < 0.52], ['routes', k >= 0.52], ['mid', k >= 0.52], ['near', k >= 0.52]]) $$(`.lv-${name}`, svg).forEach((g) => g.classList.toggle('off', !on));
@@ -159,7 +161,7 @@ function showMap(r) {
   const stopAll = leave;
   leave = () => { alive(); stopAll(); };
   // Arriving from the cover, its score rule becomes the engine's and the map opens around it.
-  if (fromCover && state.motion && !mapCam?.seen) { const to = all(); cam = fit(MAP.scale.x - 200, MAP.scale.y, 600, MAP.scale.h, 1); apply(); flyTo(to, 1400); }
+  if (fromCover && state.motion) { const to = all(); box.classList.add('flying'); cam = [MAP.scale.x, MAP.scale.y + MAP.scale.h / 2, size()[0] / 0.5]; apply(); flyTo(to, 1400, () => box.classList.remove('flying')); }
   if (dived) { const { from, spec } = dived; dived = null; cam = fit(spec.x, spec.y, spec.w, spec.h, 1); apply(); flyTo(from, 900); }
   if (r.sel) openFolio(r.sel);
 }

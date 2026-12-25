@@ -23,7 +23,7 @@ function glide(svg, before) {
     const a = before.get(n.dataset.el);
     if (!a || !a.width) continue;
     const b = n.getBoundingClientRect();
-    n.classList.remove('enter');
+    n.style.animation = 'none';
     n.animate([{ transform: `translate(${(a.left - b.left) / scale}px, ${(a.top - b.top) / scale}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.65,0,.35,1)' });
   }
 }

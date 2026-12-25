@@ -51,7 +51,7 @@ function paint(i) {
     svg.classList.toggle('dim', focus.size > 0);
     $$('.node', svg).forEach((n) => { if (focus.has(n.dataset.el)) n.classList.add('on'); });
     svg.dataset.stage = done ? 'done' : 'working';
-    $$('[data-el="ext.loading"], [data-el="ext.result"]', svg).forEach((n) => n.classList.toggle('on', focus.has(n.dataset.el) || (st.view === 'heartbeat' && (done || n.dataset.el === 'ext.loading'))));
+    $$('[data-el="ext.loading"], [data-el="ext.result"]', svg).forEach((n) => n.classList.toggle('on', st.view === 'heartbeat' ? done === (n.dataset.el === 'ext.result') : focus.has(n.dataset.el)));
     stopPlay = play(svg, on);
   }
   $('#where').textContent = `${f.c.title} · ${i + 1} / ${story.list.length}`;

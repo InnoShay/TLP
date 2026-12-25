@@ -66,7 +66,7 @@ function sequence(svg, p) {
 /* The extension's tooltip, side panel and popup, redrawn as simplified line drawings. Example values are labelled. */
 const CLAIM = '“The moon orbits the Earth every 27 days.”';
 function frame(svg, id, x, y, w, ht, title, close = true, cls = '') {
-  const g = el('g', { class: `node st-built ${cls}`, 'data-el': id, 'data-node': id, tabindex: 0, role: 'button', 'aria-label': `${nameOf(E.get(id))}. ${E.get(id).does}` }, svg);
+  const g = el('g', { class: `node st-built ${cls}`.trim(), 'data-el': id, 'data-node': id, tabindex: 0, role: 'button', 'aria-label': `${nameOf(E.get(id))}. ${E.get(id).does}` }, svg);
   el('rect', { x, y, width: w, height: ht, rx: 4, class: 'shape main' }, g);
   text(g, x + 18, y + 30, title, 'caps');
   if (close) text(g, x + w - 18, y + 30, '✕', 'sub', { anchor: 'end' });
@@ -137,8 +137,15 @@ DRAW.wireframes = (svg) => {
   button(g, 868, 580, 294, 'View Details');
   para(g, 868, 660, 'Credify analyzes claims using trusted sources', 294, 'sub');
 
-  g = frame(svg, 'ext.details', 1210, 50, 220, 300, 'Credify');
-  ['a web page', 'nasa.gov', 'Wikipedia'].forEach((s, i) => { text(g, 1228, 130 + i * 70, s, 'name'); el('line', { x1: 1228, y1: 148 + i * 70, x2: 1412, y2: 148 + i * 70, class: 'hair' }, g); });
+  g = frame(svg, 'ext.details', 1196, 50, 240, 690, 'Credify');
+  para(g, 1214, 124, 'Based on strict cross-source consensus analysis.\nConfidence is derived from weighted source reliability.', 208, 'sub');
+  para(g, 1214, 284, 'Source Analysis Breakdown', 208, 'name');
+  [['a web page', 'Neutral', 'web search'], ['nasa.gov', 'Supports', 'government'], ['Wikipedia', 'Supports', 'wikipedia']].forEach(([src, stance, kind], i) => {
+    const y = 344 + i * 128;
+    el('line', { x1: 1214, y1: y, x2: 1418, y2: y, class: 'rule' }, g);
+    text(g, 1214, y + 28, src, 'name'); text(g, 1214, y + 52, stance, 'label'); text(g, 1214, y + 76, kind, 'sub');
+    text(g, 1214, y + 102, 'View Source →', 'label', { cls: 'accent' });
+  });
 };
 
 function renderPlate(host, id, { header = true } = {}) {

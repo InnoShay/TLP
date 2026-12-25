@@ -20,7 +20,7 @@ A reader highlights a sentence and it comes back with a score and the sources be
 Plate 13 performs it; the story "Verify from any page" walks through it.
 
 ## Motif
-A **score rule**: a fine graduated line from 0.00 to 1.00 on which weighted sources settle into one needle. In full, on the cover, its six long strokes are the source weights 0.95, 0.90, 0.85, 0.80, 0.70 and 0.30 (`SOURCE_WEIGHTS` in `backend/config.py`). Chapter cards carry a plain tick rule, and the engine on the map a graduated scale.
+A **score rule**: a fine graduated line from 0.00 to 1.00 on which weighted sources settle into one needle. In full, on the cover and chapter cards, its six long strokes are the source weights 0.95, 0.90, 0.85, 0.80, 0.70 and 0.30 (`SOURCE_WEIGHTS` in `backend/config.py`). The engine on the map carries a graduated scale.
 
 ## Signature accent
 The brand red, deepened and softened into a madder: `#D08A8C` on Obsidian, `#8E2A35` on Ivory. It marks focus, the needle and requests in motion. It replaces champagne; the canvas does not change.

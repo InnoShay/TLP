@@ -66,8 +66,8 @@ svg text{fill:var(--text);font-family:var(--sans)}
 .zone{fill:none;stroke:var(--rule)}
 #map .shape,#map .zone,#map .edge path.line,#map .map-rule line{vector-effect:non-scaling-stroke}
 #map[data-depth=mid] .zone,#map[data-depth=near] .zone{stroke:var(--hairline)}
-#map .t-far{font-size:calc(var(--u,2)*14px);font-weight:600}
-#here{position:absolute;left:250px;bottom:56px;background:var(--canvas);padding:2px 8px;font:500 24px var(--serif)}
+#map .t-far{font-weight:600}
+#here{position:absolute;left:24px;top:14px;background:var(--canvas);padding:2px 8px;font:500 24px var(--serif)}
 .node{cursor:pointer;transition:opacity .4s var(--out)}
 .node .focus-rule{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;transition:opacity .2s}
 .node:hover .focus-rule,.node:focus .focus-rule,.node.sel .focus-rule,.node.on .focus-rule{opacity:1}
@@ -80,13 +80,14 @@ svg text{fill:var(--text);font-family:var(--sans)}
 .edge.on path.line{stroke:var(--pig);stroke-width:2.5}
 .edge path.head{fill:var(--rule);stroke:none}
 .edge.on path.head{fill:var(--pig)}
+.edge circle.head{fill:var(--rule)}.edge.on circle.head{fill:var(--pig)}
 .ty-request{--pig:var(--request)}.ty-response{--pig:var(--response)}.ty-event{--pig:var(--event)}.ty-write{--pig:var(--write)}.ty-error{--pig:var(--error)}
 .label-bg{fill:var(--canvas)}
 /* What is not in play recedes by colour, so it stays readable. */
 .dim .node:not(.on) text,.dim .edge:not(.on) text,.hovering .node:not(.near) text,.hovering .edge:not(.near) text{fill:var(--muted)}
 .dim .node:not(.on) :is(.shape,.hair,.rule,.icon),.hovering .node:not(.near) :is(.shape,.hair,.rule,.icon){stroke:var(--dim)}
 .dim .edge:not(.on) path.line,.hovering .edge:not(.near) path.line{stroke:var(--dim)}
-.dim .edge:not(.on) .head,.hovering .edge:not(.near) .head{fill:var(--dim)}
+.dim .edge:not(.on) .head.head,.hovering .edge:not(.near) .head.head{fill:var(--dim)}
 .dim .node:not(.on) [fill],.hovering .node:not(.near) [fill]{opacity:.35}
 [data-stage=working] .late{visibility:hidden}
 .packet{fill:var(--pig);stroke:var(--pig);pointer-events:none}
@@ -143,11 +144,13 @@ svg text{fill:var(--text);font-family:var(--sans)}
 /* map */
 #map{position:absolute;inset:0;cursor:grab;touch-action:none}
 #map.drag{cursor:grabbing}
-#map>svg{width:100%;height:calc(100% - 140px);display:block}
+#map>svg{width:100%;height:100%;display:block}
+#map.flying .lv{transition:none}
 #map .lv{transition:opacity .45s var(--out)}
 #map .lv.off{opacity:0;pointer-events:none}
 #inset{position:absolute;left:24px;bottom:20px;width:200px;height:120px;border:1px solid var(--hairline);background:var(--surface);cursor:pointer}
-#map>#inset{width:200px;height:120px}
+#map>#inset{width:168px;height:104px}
+#hint{background:var(--canvas);padding:2px 8px}
 .mini{fill:none;stroke:var(--rule);stroke-width:8}
 .eye{fill:none;stroke:var(--accent);stroke-width:16}
 #maptools{position:absolute;right:24px;bottom:20px;display:flex;gap:18px;background:var(--canvas);padding:4px 10px}

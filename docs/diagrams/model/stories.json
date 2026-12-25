@@ -624,11 +624,6 @@
       "notes": "",
       "packets": [
        {
-        "edge": "ext.background->ext.content",
-        "label": "showLoading",
-        "type": "event"
-       },
-       {
         "edge": "ext.background->api.router.verify",
         "label": "POST /api/verify",
         "type": "request"
