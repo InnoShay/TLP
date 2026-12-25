@@ -346,7 +346,7 @@
    {
     "title": "Shipping",
     "question": "How does a change reach readers?",
-    "answer": "A merge to main redeploys the site; no tests stand between.",
+    "answer": "Hosts deploy the code; no tests stand between a change and readers.",
     "steps": [
      {
       "view": "deployment",
@@ -596,7 +596,7 @@
       "focus": [
        "host.vercel"
       ],
-      "caption": "Merging to main deploys, so test before you merge.",
+      "caption": "Merging to main may deploy at once, so test before you merge.",
       "notes": "",
       "packets": []
      }

@@ -87,7 +87,7 @@ Seen while running it: on Apple-silicon macOS `requirements.txt` does not pull i
 
 1. Which host is the Studio API meant to run on long term? Code names a Render address; the docs name `api.credify.dev`.
 2. Is Cloudant meant to replace SQLite, or only to mirror it?
-3. Does Render redeploy on every merge? The repository does not say; the Atlas treats it as assumed.
+3. Do Render and Vercel redeploy on every merge? The repository does not say (it has no Vercel configuration); the Atlas treats it as assumed.
 
 ## Live site (looked, not touched)
 

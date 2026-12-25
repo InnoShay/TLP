@@ -34,7 +34,7 @@
   "id": "screens",
   "group": "Product",
   "form": "tree",
-  "title": "Three surfaces, fifteen places to look",
+  "title": "Three surfaces, seventeen places to look",
   "question": "What screens exist?",
   "priority": "essential",
   "members": [
@@ -342,7 +342,7 @@
   "id": "er",
   "group": "Data",
   "form": "er",
-  "title": "Six tables hold the record; only keyed requests are logged",
+  "title": "Six tables hold the record",
   "question": "What is stored?",
   "priority": "essential",
   "members": [
@@ -452,7 +452,7 @@
   "id": "release",
   "group": "Operations",
   "form": "graph",
-  "title": "A merge to main redeploys the site; no tests run first",
+  "title": "No tests run between a change and its release",
   "question": "How does code ship?",
   "priority": "essential",
   "members": [
