@@ -10,6 +10,8 @@
 - Open `docs/diagrams/index.html`. Build and test: see README.md.
 
 ## Not yet built
+- The cover's score rule should travel into the engine; today the map opens zoomed in and pulls out.
+- The heartbeat's "Records" line stands for the database, cache and Cloudant copy.
 - 24 plates, 8 stories, exploded view, lenses, impact and trace, gallery mode, exports, set pieces.
 
 ## Decisions

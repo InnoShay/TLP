@@ -102,7 +102,7 @@ function screen(g) {
 }
 DRAW.wireframes = (svg) => {
   const button = (g, x, y, w, label) => { el('rect', { x, y, width: w, height: 34, rx: 3, class: 'shape' }, g); text(g, x + w / 2, y + 23, label, 'label', { anchor: 'middle' }); };
-  text(svg, 20, 20, 'On the page · simplified, with example values', 'caps');
+  text(svg, 20, 28, 'On the page · simplified, with example values', 'caps');
   page(svg, 58);
   loading(svg, 176);
   result(svg, 340);
@@ -143,7 +143,7 @@ DRAW.wireframes = (svg) => {
   [['a web page', 'Neutral', 'web search'], ['nasa.gov', 'Supports', 'government'], ['Wikipedia', 'Supports', 'wikipedia']].forEach(([src, stance, kind], i) => {
     const y = 344 + i * 128;
     el('line', { x1: 1214, y1: y, x2: 1418, y2: y, class: 'rule' }, g);
-    text(g, 1214, y + 28, src, 'name'); text(g, 1214, y + 52, stance, 'label'); text(g, 1214, y + 76, kind, 'sub');
+    text(g, 1214, y + 28, src, 'name'); text(g, 1214, y + 52, stance, 'label'); text(g, 1214, y + 76, kind, 'caps');
     text(g, 1214, y + 102, 'View Source →', 'label', { cls: 'accent' });
   });
 };

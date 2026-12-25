@@ -132,7 +132,7 @@ svg text{fill:var(--text);font-family:var(--sans)}
 #story{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto 3px;background:var(--canvas)}
 #stage{position:relative;min-height:0}
 #story .plate{padding:18px 48px 4px;grid-template-rows:auto 1fr}
-#story .plate header h2{font-size:32px;margin:0}#story .plate header p,#story .plate header .caps,#story .legend{display:none}
+#story .plate header h2{font-size:32px;margin:0 0 12px}#story .plate header p,#story .plate header .caps,#story .legend{display:none}
 #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #caption{display:grid;grid-template-columns:230px 1fr 230px;gap:16px;align-items:center;padding:8px 32px 12px;border-top:1px solid var(--hairline);min-height:108px}
 #caption p{font:500 30px/1.25 var(--serif);text-align:center;max-width:36em;margin:auto;text-wrap:balance}
@@ -494,7 +494,7 @@ function screen(g) {
 }
 DRAW.wireframes = (svg) => {
   const button = (g, x, y, w, label) => { el('rect', { x, y, width: w, height: 34, rx: 3, class: 'shape' }, g); text(g, x + w / 2, y + 23, label, 'label', { anchor: 'middle' }); };
-  text(svg, 20, 20, 'On the page · simplified, with example values', 'caps');
+  text(svg, 20, 28, 'On the page · simplified, with example values', 'caps');
   page(svg, 58);
   loading(svg, 176);
   result(svg, 340);
@@ -535,7 +535,7 @@ DRAW.wireframes = (svg) => {
   [['a web page', 'Neutral', 'web search'], ['nasa.gov', 'Supports', 'government'], ['Wikipedia', 'Supports', 'wikipedia']].forEach(([src, stance, kind], i) => {
     const y = 344 + i * 128;
     el('line', { x1: 1214, y1: y, x2: 1418, y2: y, class: 'rule' }, g);
-    text(g, 1214, y + 28, src, 'name'); text(g, 1214, y + 52, stance, 'label'); text(g, 1214, y + 76, kind, 'sub');
+    text(g, 1214, y + 28, src, 'name'); text(g, 1214, y + 52, stance, 'label'); text(g, 1214, y + 76, kind, 'caps');
     text(g, 1214, y + 102, 'View Source →', 'label', { cls: 'accent' });
   });
 };
@@ -935,7 +935,7 @@ function drawWorld(svg) {
       if (n.dive) text(label, n.x + n.w / 2, n.y + n.h - 40, 'Choose to dive in', 'map-sub', { anchor: 'middle' });
     }
     el('rect', { x: n.x - 12, y: n.y - 20, width: n.w + 24, height: n.h + 32, rx: 8, class: 'focus-rule' }, g);
-    if (e.kind !== 'external' && e.kind !== 'store') text(names, n.x + n.w / 2, n.dive ? n.y + 150 : e.kind === 'person' ? n.y + n.h + 60 : n.y + n.h / 2 + 12, nameOf(e), 'far', { anchor: 'middle' }).dataset.w = n.w;
+    if (e.kind !== 'external' && e.kind !== 'store') text(names, n.x + n.w / 2, n.dive ? n.y + 150 : e.kind === 'person' ? n.y + n.h + 60 : n.y + n.h / 2 + 12, nameOf(e), 'far', { anchor: 'middle' }).dataset.w = e.kind === 'person' ? 320 : n.w;
     else text(names, n.x + n.w / 2, n.y + n.h / 2 + 14, FAR_NAMES[n.id] || nameOf(e), 'far', { anchor: 'middle' }).dataset.w = n.w;
   }
   for (const c of MAP.inner) {
@@ -967,7 +967,7 @@ function showMap(r) {
     // Far names stay readable but never wider than their box; far arrowheads keep their direction visible.
     $$('.t-far', svg).forEach((t) => { t.style.fontSize = `${Math.max(11.2 / k, Math.min(14 / k, (t.dataset.w - 24) / (t.textContent.length * 0.56)))}px`; });
     $$('.lv-far-routes .head', svg).forEach((a) => { a.dataset.base ||= a.getAttribute('transform'); a.setAttribute('transform', `${a.dataset.base} scale(${Math.max(1, 0.75 / k)})`); });
-    const inside = k >= 0.52 && MAP.districts.find((z) => cx > z.x && cx < z.x + z.w && cy > z.y && cy < z.y + z.h && z.w * k > bw * 0.5);
+    const inside = k >= 0.52 && MAP.districts.find((z) => cx > z.x && cx < z.x + z.w && cy > z.y && cy < z.y + z.h && z.w * k > bw * 0.5 && z.x < cx - w / 2);
     $('#here').textContent = inside ? inside.label : '';
     svg.setAttribute('viewBox', `${cx - w / 2} ${cy - ht / 2} ${w} ${ht}`);
     for (const [name, on] of [['far', k < 0.52], ['far-routes', k < 0.52], ['routes', k >= 0.52], ['mid', k >= 0.52], ['near', k >= 0.52]]) $$(`.lv-${name}`, svg).forEach((g) => g.classList.toggle('off', !on));
