@@ -612,7 +612,7 @@
       "mark": [
        "r.core"
       ],
-      "caption": "Put your own model key in the API's local environment file, then start the API from the backend folder with uvicorn.",
+      "caption": "Put your own model key in the API's local environment file, then run uvicorn main:app --port 8001 from the backend folder.",
       "file": "backend/.env",
       "notes": "",
       "packets": []
