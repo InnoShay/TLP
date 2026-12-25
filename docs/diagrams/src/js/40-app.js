@@ -1,6 +1,6 @@
 /* Routing, folio, search and keys. */
 const main = $('#main'), folio = $('#folio');
-let stopPlay = () => {}, leave = () => {};
+let stopPlay = () => {}, leave = () => {}, fromCover = false;
 const has = (id) => !!D.plates[id];
 const PLATES = D.views.filter((v) => has(v.id)).map((v) => v.id);
 const platesOf = (elementId) => PLATES.filter((id) => V.get(id).members.includes(elementId));
@@ -86,13 +86,13 @@ function motif() {
   const x = 190;
   let s = `<svg class="motif" viewBox="0 0 360 640" aria-hidden="true"><line x1="${x}" y1="20" x2="${x}" y2="620" style="--len:600"/>`;
   for (let i = 0; i <= 50; i++) { const y = 620 - i * 12, major = i % 10 === 0; s += `<line x1="${x}" y1="${y}" x2="${x + (major ? 34 : i % 5 ? 8 : 18)}" y2="${y}" style="--len:40;animation-delay:${i * 18}ms"/>`; if (major) s += `<text x="${x + 44}" y="${y + 4}">${(i / 50).toFixed(2)}</text>`; }
-  [[0.95, 150], [0.85, 96], [0.7, 120], [0.3, 60]].forEach(([w, len], i) => { const y = 620 - w * 600; s += `<path d="M${x - len} ${y}H${x}" style="--len:${len};animation-delay:${600 + i * 200}ms"/>`; });
-  s += `<path class="needle" d="M${x - 40} 68H${x + 34}" style="--len:74;animation-delay:1600ms"/></svg>`;
+  [[0.95, 90, 'government'], [0.9, 90, 'journal'], [0.85, 90, 'fact check'], [0.8, 90, 'news'], [0.7, 90, 'Wikipedia'], [0.3, 90, 'web']].forEach(([w, len, kind], i) => { const y = 620 - w * 600; s += `<path d="M${x - len} ${y}H${x}" style="--len:${len};animation-delay:${600 + i * 200}ms"/><text x="${x - len - 10}" y="${y + 4}" text-anchor="end">${kind} ${w.toFixed(2)}</text>`; });
+  s += `<path class="needle" d="M${x - 40} 74H${x + 34}" style="--len:74;animation-delay:1600ms"/></svg>`;
   return s;
 }
 function cover() {
   const first = D.stories[0];
-  main.innerHTML = `<div id="cover"><div><div class="caps">An atlas of the Trust Layer Protocol</div><h1>Credify</h1><p>Highlight a sentence. See how far it holds, and who says so.</p>
+  main.innerHTML = `<div id="cover"><div><div class="caps">An atlas of the Trust Layer Protocol</div><h1>Credify</h1><p>Highlight a sentence and ask Credify how far it holds, and who says so.</p>
     <nav><a href="#/story/${first.id}/0">Begin the tour</a><a href="#/map">Explore the map</a><a href="#/index">All plates</a></nav></div>${motif()}
     <div class="colophon">Verified against the code on ${esc(D.meta.verified)}${D.meta.commit ? ` at ${esc(D.meta.commit)}` : ''}. ${D.meta.stale.length ? `<b class="accent">${D.meta.stale.length} source files have changed since.</b>` : ''} Press ? for keys.</div></div>`;
 }
@@ -122,6 +122,7 @@ function plate(r) {
 
 function route() {
   const r = parseHash();
+  fromCover = document.body.classList.contains('cover');
   const keep = r.page === 'plate' && main.dataset.plate === r.id;
   const keepStory = r.page === 'story' && main.dataset.story === r.id;
   const keepMap = r.page === 'map' && main.dataset.map;

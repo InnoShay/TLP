@@ -15,6 +15,7 @@ function zoomPath([ux0, uy0, w0], [ux1, uy1, w1]) {
   };
 }
 
+const FAR_NAMES = { 'x.stt': 'Speech to Text', 'x.tts': 'Text to Speech', 'x.factcheck': 'Fact Check', 'store.cloudant': 'Cloudant' };
 function drawWorld(svg) {
   const layer = (name) => el('g', { class: `lv lv-${name}` }, svg);
   const districts = el('g', {}, svg), routes = layer('routes'), main_ = layer('far-routes'), nodes = el('g', {}, svg), inner = layer('near'), names = layer('far');
@@ -52,6 +53,8 @@ function drawWorld(svg) {
       if (n.dive) text(label, n.x + n.w / 2, n.y + n.h - 40, 'Choose to dive in', 'map-sub', { anchor: 'middle' });
     }
     el('rect', { x: n.x - 12, y: n.y - 20, width: n.w + 24, height: n.h + 32, rx: 8, class: 'focus-rule' }, g);
+    if (e.kind !== 'external' && e.kind !== 'store') text(names, n.x + n.w / 2, n.dive ? n.y + 150 : e.kind === 'person' ? n.y + n.h + 60 : n.y + n.h / 2 + 12, nameOf(e), 'far', { anchor: 'middle' });
+    else text(names, n.x + n.w / 2, n.y + n.h / 2 + 14, FAR_NAMES[n.id] || nameOf(e), 'far', { anchor: 'middle' });
   }
   for (const c of MAP.inner) {
     const e = E.get(c.id);
@@ -67,21 +70,25 @@ function showMap(r) {
   crumbs([['Map']]);
   if (main.dataset.map) { if (r.sel) openFolio(r.sel); else { folio.classList.remove('open'); $$('.node.sel').forEach((n) => n.classList.remove('sel')); } return; }
   main.dataset.map = '1';
-  main.innerHTML = `<div id="map"><svg role="group" aria-label="Map of the whole product"></svg><svg id="inset" viewBox="0 0 ${MAP.w} ${MAP.h}" aria-hidden="true"></svg>
+  main.innerHTML = `<div id="map"><div id="here"></div><svg role="group" aria-label="Map of the whole product"></svg><svg id="inset" viewBox="0 0 ${MAP.w} ${MAP.h}" aria-hidden="true"></svg>
     <div id="hint">Drag to move · scroll to zoom · 0 shows everything</div><div id="maptools"><button class="tool" data-z="in" aria-label="Zoom in">+</button><button class="tool" data-z="out" aria-label="Zoom out">−</button><button class="tool" data-z="fit">Everything</button></div></div>`;
   const box = $('#map'), svg = $('#map > svg'), inset = $('#inset');
   drawWorld(svg);
   for (const n of [...MAP.districts, ...MAP.nodes]) el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, class: 'mini' }, inset);
   const eye = el('rect', { class: 'eye' }, inset);
-  const size = () => [box.clientWidth || 1, box.clientHeight || 1];
+  const size = () => [svg.clientWidth || 1, svg.clientHeight || 1];
   const fit = (x, y, w, ht, pad = 1.04) => { const [bw, bh] = size(); return [x + w / 2, y + ht / 2, Math.max(w, ht * bw / bh) * pad]; };
   const all = () => fit(0, 0, MAP.w, MAP.h);
   let cam = mapCam || all(), fly = () => {}, vel = [0, 0];
   const apply = () => {
     const [bw, bh] = size(), [cx, cy, w] = cam, ht = w * bh / bw, k = bw / w;
+    svg.style.setProperty('--u', 1 / k);
+    const inside = k >= 0.52 && MAP.districts.find((z) => cx > z.x && cx < z.x + z.w && cy > z.y && cy < z.y + z.h);
+    $('#here').textContent = inside ? inside.label : '';
     svg.setAttribute('viewBox', `${cx - w / 2} ${cy - ht / 2} ${w} ${ht}`);
-    for (const [name, on] of [['far', k < 0.52], ['far-routes', k < 0.52], ['routes', k >= 0.52], ['mid', k >= 0.52], ['near', k >= 1.1]]) $$(`.lv-${name}`, svg).forEach((g) => g.classList.toggle('off', !on));
-    $$('.lv-near .node', svg).forEach((n) => n.setAttribute('tabindex', k >= 1.1 ? 0 : -1));
+    for (const [name, on] of [['far', k < 0.52], ['far-routes', k < 0.52], ['routes', k >= 0.52], ['mid', k >= 0.52], ['near', k >= 0.52]]) $$(`.lv-${name}`, svg).forEach((g) => g.classList.toggle('off', !on));
+    $$('.lv-near .node', svg).forEach((n) => n.setAttribute('tabindex', k >= 0.52 ? 0 : -1));
+    $$('.t-map-code', svg).forEach((t) => { t.style.display = k >= 1.1 ? '' : 'none'; });
     box.dataset.depth = k < 0.52 ? 'far' : k < 1.1 ? 'mid' : 'near';
     Object.entries({ x: cx - w / 2, y: cy - ht / 2, width: w, height: ht }).forEach(([a, v]) => eye.setAttribute(a, v));
     mapCam = cam;
@@ -148,6 +155,11 @@ function showMap(r) {
   addEventListener('resize', resize);
   leave = () => { stopFly(); document.removeEventListener('keydown', keys); removeEventListener('resize', resize); };
   apply();
+  const alive = play(svg, $$('.lv-far-routes .edge, .lv-routes .edge', svg), 1.8);
+  const stopAll = leave;
+  leave = () => { alive(); stopAll(); };
+  // Arriving from the cover, its score rule becomes the engine's and the map opens around it.
+  if (fromCover && state.motion && !mapCam?.seen) { const to = all(); cam = fit(MAP.scale.x - 200, MAP.scale.y, 600, MAP.scale.h, 1); apply(); flyTo(to, 1400); }
   if (dived) { const { from, spec } = dived; dived = null; cam = fit(spec.x, spec.y, spec.w, spec.h, 1); apply(); flyTo(from, 900); }
   if (r.sel) openFolio(r.sel);
 }

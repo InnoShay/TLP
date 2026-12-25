@@ -33,8 +33,7 @@ function paint(i) {
   stopPlay(); stopPlay = () => {};
   if (f.card) {
     story.view = null;
-    stage.innerHTML = `<div class="card"><svg class="rule-motif" viewBox="0 0 240 26" aria-hidden="true">${Array.from({ length: 21 }, (_, k) => `<line class="${k % 5 ? 'hair' : 'rule'}" x1="${k * 12}" y1="${k % 5 ? 14 : 4}" x2="${k * 12}" y2="26"/>`).join('')}</svg>
-      <div class="caps">${esc(story.s.title)} · Chapter ${f.ci + 1} of ${story.s.chapters.length}</div><h2 class="enter">${esc(f.card === 'q' ? f.c.title : 'The answer')}</h2><p class="enter">${esc(frameText(f))}</p></div>`;
+    stage.innerHTML = `<div class="card">${motif()}<div class="caps">${esc(story.s.title)} · Chapter ${f.ci + 1} of ${story.s.chapters.length}</div><h2 class="enter">${esc(f.card === 'q' ? f.c.title : 'The answer')}</h2><p class="enter">${esc(frameText(f))}</p></div>`;
   } else {
     const st = f.step;
     if (story.view !== st.view) {
@@ -42,7 +41,7 @@ function paint(i) {
       glide(renderPlate(stage, st.view), before);
       story.view = st.view;
     }
-    const svg = $('.stage svg', stage), focus = new Set(st.focus), sent = new Set((st.packets || []).map((p) => p.edge));
+    const svg = $('.stage svg', stage), focus = new Set(st.focus), done = st.focus.includes('svc.consensus'), sent = new Set((st.packets || []).map((p) => p.edge));
     $$('.node', svg).forEach((n) => n.classList.toggle('on', focus.has(n.dataset.el)));
     const edges = $$('.edge', svg);
     // Named routes light by name; unnamed ones (calls made inside one service) light when both ends are in focus.
@@ -51,6 +50,8 @@ function paint(i) {
     on.forEach((e) => { focus.add(e.dataset.from); focus.add(e.dataset.to); });
     svg.classList.toggle('dim', focus.size > 0);
     $$('.node', svg).forEach((n) => { if (focus.has(n.dataset.el)) n.classList.add('on'); });
+    svg.dataset.stage = done ? 'done' : 'working';
+    $$('[data-el="ext.loading"], [data-el="ext.result"]', svg).forEach((n) => n.classList.toggle('on', focus.has(n.dataset.el) || (st.view === 'heartbeat' && (done || n.dataset.el === 'ext.loading'))));
     stopPlay = play(svg, on);
   }
   $('#where').textContent = `${f.c.title} · ${i + 1} / ${story.list.length}`;

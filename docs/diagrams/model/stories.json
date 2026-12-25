@@ -193,7 +193,7 @@
        "x.wikipedia",
        "x.factcheck"
       ],
-      "caption": "DuckDuckGo, Wikipedia and Google Fact Check are searched at the same time.",
+      "caption": "DuckDuckGo is searched first, then Wikipedia and Google Fact Check together.",
       "notes": "",
       "packets": [
        {
@@ -643,7 +643,7 @@
        "svc.extractor",
        "x.gemini"
       ],
-      "caption": "The router checks the cache, then asks for claims.",
+      "caption": "A cached answer returns at once. Otherwise claims are extracted, and only the first is checked.",
       "notes": "",
       "packets": [
        {
@@ -668,7 +668,7 @@
        "x.wikipedia",
        "x.factcheck"
       ],
-      "caption": "Sources arrive together; each is judged one after another.",
+      "caption": "Three sources are searched, then each excerpt is judged, one at a time.",
       "notes": "",
       "packets": [
        {
@@ -688,7 +688,7 @@
       "focus": [
        "svc.consensus"
       ],
-      "caption": "The stances settle into one score and a label.",
+      "caption": "With evidence, the stances settle into one score. Without it: Not Verifiable.",
       "notes": "",
       "packets": [
        {
@@ -701,10 +701,9 @@
      {
       "view": "wireframes",
       "focus": [
-       "ext.result",
-       "ext.error"
+       "ext.result"
       ],
-      "caption": "The tooltip shows the verdict. If the call fails, it says so and leaves.",
+      "caption": "The tooltip shows the score and the label, with a way into the sources.",
       "notes": "",
       "packets": []
      }

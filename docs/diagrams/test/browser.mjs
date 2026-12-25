@@ -28,7 +28,7 @@ function measure(minText) {
   const out = [];
   const svg = document.querySelector('#map > svg') || document.querySelector('.stage svg');
   if (!svg) return out;
-  const hidden = (n) => n.closest('.off');
+  const hidden = (n) => n.closest('.off') || !n.getClientRects().length || getComputedStyle(n).display === 'none';
   const rect = (n) => n.getBoundingClientRect();
   const hit = (a, b, m = 1) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
   const view = rect(svg);
@@ -99,7 +99,7 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
     const css = getComputedStyle(document.documentElement);
     const lum = (name) => { const h = css.getPropertyValue(name).trim().slice(1); const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-    return ['--text', '--muted', '--accent', '--response', '--event', '--write', '--error'].flatMap((f) => ['--canvas', '--surface'].filter((b) => ratio(f, b) < 4.5).map((b) => `${f} on ${b} is ${ratio(f, b).toFixed(2)}`));
+    return ['--rule', '--text', '--muted', '--accent', '--response', '--event', '--write', '--error'].flatMap((f) => ['--canvas', '--surface'].filter((b) => ratio(f, b) < 4.5).map((b) => `${f} on ${b} is ${ratio(f, b).toFixed(2)}`));
   });
   low.forEach((f) => fails.push(`${theme}: ${f}`));
   await page.close();

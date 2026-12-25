@@ -111,6 +111,7 @@ function edge(parent, pts, label, type = 'request', o = {}) {
   const [p, q] = [pts[pts.length - 2], pts[pts.length - 1]];
   const a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
   el('path', { d: 'M0 0L-10 -4.5L-10 4.5Z', class: 'head', transform: `translate(${q}) rotate(${a})` }, g);
+  if (type === 'write') el('circle', { cx: pts[0][0], cy: pts[0][1], r: 4.5, class: 'head' }, g);
   if (type === 'error') { const m = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2]; el('path', { d: 'M-6-6L6 6M6-6L-6 6', class: 'head', style: 'stroke:var(--error);stroke-width:2', transform: `translate(${m})` }, g); }
   if (label) {
     let best = 0, len = -1;
@@ -133,7 +134,7 @@ function packetShape(parent, type) {
   return el('path', { d, class: cls + (type === 'error' ? ' cross' : '') }, parent);
 }
 /* Plays routes one after another (parallel ones share a slot), looping until stopped. */
-function play(svg, groups) {
+function play(svg, groups, size = 1) {
   if (!state.motion || !groups.length) return () => {};
   const layer = el('g', { 'data-packets': '' }, svg);
   const slots = [];
@@ -153,7 +154,7 @@ function play(svg, groups) {
     const p = Math.min(1, t / 1500);
     for (const x of live) {
       const at = x.len * EASE_CAM(p), pt = x.line.getPointAtLength(at), tail = Math.min(44, at);
-      x.shape.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+      x.shape.setAttribute('transform', `translate(${pt.x} ${pt.y}) scale(${size})`);
       x.trail.setAttribute('stroke-dasharray', `0 ${at - tail} ${tail} ${x.len}`);
     }
     if (t > 2000) { t = 0; i = (i + 1) % slots.length; start(); }
