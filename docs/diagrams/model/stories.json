@@ -475,7 +475,7 @@
       "focus": [
        "ext.result"
       ],
-      "caption": "A moment later you see a score out of a hundred and a plain label.",
+      "caption": "After a short wait you see a score out of a hundred and a plain label.",
       "notes": "",
       "packets": []
      }
@@ -491,7 +491,7 @@
       "focus": [
        "svc.consensus"
       ],
-      "caption": "It looks for sources, asks whether each agrees, and gives official ones more weight.",
+      "caption": "It looks for sources, asks whether each agrees, and trusts some kinds, such as government pages, more than others.",
       "notes": "",
       "packets": []
      },
@@ -539,7 +539,7 @@
       "focus": [
        "app.api"
       ],
-      "caption": "Four folders: backend, extension, platform and landing.",
+      "caption": "Four code folders: backend, extension, platform and landing.",
       "notes": "",
       "packets": []
      },
@@ -607,7 +607,7 @@
       "focus": [
        "app.studio"
       ],
-      "caption": "Studio exists twice: edit platform, then copy it into landing/public/platform.",
+      "caption": "Studio exists twice: change platform and landing/public/platform alike; their styles differ.",
       "notes": "",
       "packets": []
      },
@@ -927,7 +927,7 @@
        "x.wikipedia",
        "x.factcheck"
       ],
-      "caption": "All three sources gone: Not Verifiable, score zero.",
+      "caption": "All three sources gone: new text is Not Verifiable, score zero.",
       "notes": "",
       "packets": []
      },
@@ -938,7 +938,7 @@
        "x.stt",
        "x.tts"
       ],
-      "caption": "Sign-in and speech return errors; verification still answers.",
+      "caption": "New sign-ins and speech fail; verification still answers.",
       "notes": "",
       "packets": []
      },
@@ -947,7 +947,7 @@
       "focus": [
        "app.api"
       ],
-      "caption": "API gone: every client shows an error. Nothing is queued.",
+      "caption": "API gone: the extension and Studio cannot verify. Nothing is queued.",
       "notes": "",
       "packets": []
      }

@@ -14,7 +14,7 @@ const domain = graph([
 ]);
 
 const LANES = [['person.reader', 'Reader'], ['app.extension', 'Extension'], ['app.api', 'API'], ['x.gemini', 'Gemini'], ['x.ddg', 'DuckDuckGo']];
-const STEPS = [[0, 'Selects a sentence'], [1, 'Sends it'], [2, 'Checks the cache'], [3, 'Splits out claims'], [4, 'Searches first'], [3, 'Judges each excerpt'], [2, 'Scores and saves'], [1, 'Shows the verdict']];
+const STEPS = [[0, 'Selects a sentence'], [1, 'Sends it'], [2, 'Finds no cached answer'], [3, 'Splits out claims'], [4, 'Searches for claim one'], [3, 'Judges each excerpt'], [2, 'Scores and saves'], [1, 'Shows the verdict']];
 const laneY = (i) => 20 + i * 146;
 const stepX = (i) => 290 + i * 142;
 const swimlane = graph(
@@ -30,16 +30,16 @@ const cell = (el, ...cells) => ({ el, cells });
 const environments = {
   type: 'table',
   rowH: 74,
-  cols: [{ w: 290, label: 'Used by the API for' }, { w: 710, label: 'Environment names' }, { w: 320, label: 'Where they are set' }],
+  cols: [{ w: 330, label: 'Used for' }, { w: 930, label: 'Environment names the API reads' }],
   rows: [
-    { key: 'r.core', cells: ['The model', 'GEMINI_API_KEY', 'Declared for Render'] },
-    { key: 'r.store', cells: ['Storage and cache', 'DATABASE_URL, REDIS_URL, IBM_CLOUDANT_URL, IBM_CLOUDANT_APIKEY', 'Defaults apply if unset'] },
-    { key: 'r.auth', cells: ['Sign-in', 'IBM_APPID_CLIENT_ID, _TENANT_ID, _SECRET, _OAUTH_SERVER_URL, JWT_SECRET, ADMIN_EMAILS', 'Host or local file'] },
-    { key: 'r.ibm', cells: ['Speech and language', 'IBM_STT_, IBM_TTS_ and IBM_NLU_ pairs of API_KEY and URL', 'Host or local file'] },
-    { key: 'r.web', cells: ['Addresses', 'FRONTEND_URL, PORT', 'Host or local file'] },
-    cell('env.compose', '@name', 'Reads the backend’s local environment file', 'A developer’s laptop'),
-    cell('host.render', '@name', 'PYTHON_VERSION, GEMINI_API_KEY', 'Render'),
-    cell('host.vercel', '@name', 'None for the site; API addresses are written into the code', 'Vercel'),
+    { key: 'r.core', cells: ['The model', 'GEMINI_API_KEY'] },
+    { key: 'r.store', cells: ['Storage and cache', 'DATABASE_URL, REDIS_URL, IBM_CLOUDANT_URL, IBM_CLOUDANT_APIKEY'] },
+    { key: 'r.auth', cells: ['Sign-in', 'IBM_APPID_CLIENT_ID, _TENANT_ID, _SECRET, _OAUTH_SERVER_URL, JWT_SECRET, ADMIN_EMAILS'] },
+    { key: 'r.ibm', cells: ['Speech and language', 'IBM_STT_, IBM_TTS_ and IBM_NLU_ pairs of API_KEY and URL'] },
+    { key: 'r.web', cells: ['Addresses', 'FRONTEND_URL, PORT'] },
+    cell('env.compose', '@name', 'A developer’s laptop'),
+    cell('host.render', '@name', 'Runs the API'),
+    cell('host.vercel', '@name', 'Serves the site and Studio'),
   ],
 };
 
@@ -53,7 +53,7 @@ const repo = graph([
 
 const history = graph([
   note('h1', 30, 80, 300, 170, '14 March 2026', 'First version: an extension and an API that scores a claim'),
-  note('h2', 390, 80, 300, 170, '2 April', 'Renamed Credify; Studio appears; the README is rewritten'),
+  note('h2', 390, 80, 300, 170, '2 April', 'Renamed Credify; Studio and a README appear'),
   note('h3', 750, 80, 300, 170, '30 April to 1 May', 'Deployed to Render; the marketing site arrives'),
   note('h4', 1110, 80, 300, 170, '7 to 8 May', 'IBM sign-in, speech, language and Cloudant; Docker'),
   n('app.api', 30, 420, 300, 100, { sub: '' }), n('app.extension', 30, 560, 300, 100, { sub: '' }),
