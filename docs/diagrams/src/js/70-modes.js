@@ -202,7 +202,8 @@ function ride() {
   const host = stagePage('Ride the request', 'One verification, followed from the sentence to the verdict.', '<button class="tool" data-again>Replay</button>');
   const svg = renderPlate(host, 'swimlane');
   const nodes = $$('.node[data-node^="step"]', svg), edges = $$('.edge', svg);
-  const view = (i) => { const b = nodes[i].querySelector('.focus-rule').getBBox(); return [Math.max(0, Math.min(W - 720, b.x + b.width / 2 - 360)), Math.max(0, Math.min(H - 380, b.y + b.height / 2 - 190)), 720, 380]; };
+  // The camera keeps the lane names in frame, pulling back as the packet travels right.
+  const view = (i) => { const b = nodes[i].querySelector('.focus-rule').getBBox(); const w = Math.min(W, Math.max(720, b.x + b.width + 40)), tall = w * H / W; return [0, Math.max(0, Math.min(H - tall, b.y + b.height / 2 - tall / 2)), w, tall]; };
   let stop = () => {};
   const step = (i) => {
     svg.classList.add('dim');
@@ -289,7 +290,8 @@ function exploded() {
       const from = at(r.from), to = at(r.to), a = pos.get(from), b = pos.get(to);
       if (!a || !b || a.f === b.f || $(`[data-from="${from}"][data-to="${to}"]`, lines)) continue;
       const down = b.f > a.f;
-      el('path', { d: `M${a.x} ${top(a.f) + (down ? 88 : 24)}L${b.x} ${top(b.f) + (down ? 24 : 88)}`, class: 'riser', 'data-from': from, 'data-to': to }, lines);
+      const aside = to === 'store.browser' ? -90 : 0; // kept clear of the box it passes behind
+      el('path', { d: `M${a.x + aside} ${top(a.f) + (down ? 88 : 24)}L${b.x + aside} ${top(b.f) + (down ? 24 : 88)}`, class: 'riser', 'data-from': from, 'data-to': to }, lines);
     }
   };
   place();

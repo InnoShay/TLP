@@ -17,6 +17,8 @@ const journey = graph([
   n('ext.result', 660, 250, 240, 120, { sub: 'Score and label' }),
   n('ext.sidebar', 1040, 250, 260, 120, { sub: 'One card per source' }),
   n('ext.error', 660, 500, 240, 120, { sub: 'Closes after five seconds' }),
+  note('limits', 30, 40, 660, 'Text must be 5 to 5,000 characters', 'The API rejects anything else; the popup checks only the minimum, and the right-click route checks nothing'),
+  note('retry', 740, 40, 640, 'In the popup', 'A failed call shows the error and a Retry button; nothing retries by itself'),
 ], [
   ['person.reader', 'ext.loading', 'right-click', 'request', { sides: 'rl', fo: 6, to: -0, at: [222, 292] }],
   ['ext.loading', 'ext.result', 'answer', 'response', { sides: 'rl', at: [595, 292] }],
@@ -37,7 +39,6 @@ const screens = graph([
 const claims = table(
   [{ w: 470, label: 'What is shown' }, { w: 210, label: 'Where' }, { w: 580, label: 'What the code does' }],
   [
-    row('site.docs', '100 or 1,000 requests a minute, then 429', 'Site docs', 'The API counts no requests and sets no limit'),
     row('site.status', 'Live uptime, latency and 90-day history', 'Status page', 'Fixed text; nothing is measured'),
     row('site.docs', 'A /v1 API with batch and webhooks', 'Site and Studio docs', 'Routes live under /api; no batch or webhooks'),
     keyed('r.signed', 'Cryptographically signed results', 'Site', 'Results are not signed'),
@@ -70,9 +71,8 @@ const deployment = graph([
   n('app.site', 610, 230, 300, 110), n('app.studio', 610, 480, 300, 110),
   note('local', 1060, 210, 340, 'On a laptop', 'API on port 8001; static files through nginx on port 8000'),
   note('compose-data', 1060, 340, 340, 'Compose keeps data', 'It mounts the backend folder, so the database file stays on the laptop'),
-  note('point', 1060, 480, 340, 'To use a local API', 'Studio does so by itself on localhost. The extension needs its address edited in three scripts and its permissions'),
+  note('point', 1060, 480, 340, 'To use a local API', 'Studio does so by itself on localhost. The extension needs its address edited in the background and popup scripts, and in its permissions'),
   note('zip', 610, 345, 300, 'The site’s download', 'A zip: unzip, then Load unpacked in Developer Mode'),
-  note('risk-data', 60, 655, 920, 'On Render, as configured: no disk and no Redis', 'A redeploy loses accounts, keys, logs and history; a restart loses the cache'),
 ], [
   ['app.api', 'store.sqlite', 'reads and writes', 'write', { sides: 'bt', at: [280, 410] }],
   ['app.studio', 'app.api', 'HTTPS /api', 'request', { sides: 'lr', mid: 520, at: [520, 420] }],
@@ -98,6 +98,8 @@ const score = graph([
   note('bands', 1240, 190, 190, 'Label', 'Verified from 0.80\nLikely True from 0.60\nUncertain from 0.40\nLikely False from 0.20\nFalse below'),
   note('conf', 40, 520, 660, 'Confidence, kept apart', 'min(sources ÷ 5, 1) × agreement × 0.95\nAgreement: the larger of supporting or contradicting, over both together; 0.5 if all are neutral. It does not change the label'),
   note('none', 850, 520, 420, 'No claim or no evidence', 'Not Verifiable, score 0'),
+  note('kept', 40, 650, 660, 'What counts as a claim', 'Only factual or statistical ones are kept. Opinions and predictions are dropped, and with none left nothing is searched'),
+  note('reason', 850, 650, 540, 'The reasoning sentence', 'A fixed template, not written by a model: the number of sources, then one line by whether support or contradiction is commoner'),
 ], [
   ['svc.consensus', 'avg', 'starts with', 'flow', { sides: 'bt', at: [250, 170] }],
   ['avg', 'q', '', 'flow', straight],
@@ -109,7 +111,7 @@ const score = graph([
 const failures = table(
   [{ w: 330, label: 'When this fails' }, { w: 930, label: 'What happens' }],
   [
-    row('svc.extractor', 'Gemini, while splitting', 'The whole text is treated as one factual claim'),
+    row('svc.extractor', 'Gemini, while splitting', 'The whole text is one claim; the answer is not marked as degraded and is cached as usual'),
     row('svc.analyzer', 'Gemini, while judging', 'Shared words and a list of denial words stand in for judgment'),
     row('svc.aggregator', 'A search source', 'It adds nothing; with no evidence at all the answer is Not Verifiable'),
     row('svc.cache', 'Redis, at start-up', 'The cache is kept in memory instead'),
@@ -143,7 +145,7 @@ const lifecycle = table(
   [{ w: 230, label: 'Copy' }, { w: 360, label: 'What it holds' }, { w: 250, label: 'How long it lives' }, { w: 480, label: 'Read back by' }],
   [
     row('store.cache', 'Result cache', 'The whole response, keyed by a hash of the lower-cased text', 'One hour', 'A repeat: no search, save or copy; a key still logs it'),
-    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file', 'Only GET /api/history, which no client calls'),
+    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file', 'Verdicts only, by GET /api/history, which no client calls'),
     row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept', 'Nothing in the code'),
     row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until replaced', 'The popup, when it opens'),
   ],
@@ -179,8 +181,8 @@ const er = graph([
   n('table.users', 20, 460, 300, 190, { sub: 'id · email · password_hash · role · created_at' }),
   n('table.api_keys', 520, 460, 300, 190, { sub: 'id · user_id · key · name · is_active · created_at' }),
   n('table.api_logs', 1020, 460, 300, 220, { sub: 'id · api_key_id · endpoint · request_payload · response_status · score · latency · created_at' }),
-  note('migrate', 20, 335, 620, 'Tables are created at start-up', 'There is no migration step: a new column is not added to an existing table'),
-  note('recheck', 700, 335, 620, 'A stored verdict is never re-checked', 'No scheduled or background job; the same text is checked afresh after the cache hour'),
+  note('risk-migrate', 20, 335, 620, 'Tables are created at start-up', 'Another database needs its address set and its driver added. No migration step for new columns. A database that cannot be opened stops start-up; a missing Redis or Cloudant is only switched off'),
+  note('risk-recheck', 700, 335, 620, 'A stored verdict is never re-checked', 'No scheduled or background job; the same text is checked afresh after the cache hour'),
 ], [
   ['table.claims', 'table.verifications', '1 to many', 'rel', straight],
   ['table.verifications', 'table.evidence', '1 to many', 'rel', straight],
@@ -245,8 +247,8 @@ const signin = seq(
     m('x.appid', 'api.router.auth', 'returns with a code', { type: 'response' }),
     m('api.router.auth', 'x.appid', 'exchange the code'),
     m('x.appid', 'api.router.auth', 'identity tokens', { type: 'response' }),
-    m('api.router.auth', 'table.users', 'save person and role', { type: 'write' }),
-    m('api.router.auth', 'studio.auth', 'seven-day token', { type: 'response' }),
+    m('api.router.auth', 'table.users', 'save person; admin by App ID role or listed email', { type: 'write' }),
+    m('api.router.auth', 'studio.auth', 'seven-day token, kept in localStorage', { type: 'response' }),
     m('studio.auth', 'api.router.auth', 'keys and logs, token as Bearer'),
     m('api.router.auth', 'studio.auth', 'if 401, Studio signs out', { type: 'error' }),
   ],
@@ -254,11 +256,11 @@ const signin = seq(
 
 const apikey = graph([
   box('ep.post.auth.keys', 60, 290, 300, 130, 'Not yet created', 'Create key makes a new sk_live_ string'),
-  note('usage', 540, 40, 360, 'Usage is a count of its log rows', 'One row per answered request'),
-  note('analytics', 60, 40, 420, 'Studio analytics', 'Total, success rate (Verified or Likely True) and latency come from the last 50 log rows, in the browser'),
+  note('usage', 540, 40, 360, 'Usage is a count of its log rows', 'One row per answered request; a rejected or crashed one is not logged'),
+  note('analytics', 60, 40, 420, 'Studio analytics', 'The three headline figures are fixed text; only per-key usage is counted'),
   n('table.api_keys', 560, 290, 320, 130, { sub: 'State: active' }),
   box('ep.delete.auth.keys.key_id', 1080, 290, 300, 130, 'Deleted', 'Logs and usage go first, then the key'),
-  box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Same row, so usage and logs stay; old string fails'),
+  box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Same row, so usage and logs stay; old string no longer matches'),
 ], [
   ['ep.post.auth.keys', 'table.api_keys', 'create', 'flow', straight],
   ['table.api_keys', 'ep.delete.auth.keys.key_id', 'delete', 'flow', straight],

@@ -14,6 +14,9 @@
 ## Using it
 - Open `docs/diagrams/index.html` and choose "Begin the tour". Build and test: see README.md.
 
+## Not yet passed
+- The blind-reader test (brief section 8, at least 14 of 15). Five rounds with new questions each time were answered fully 8, 8, 8, 11 and 9 times of 15. Missing facts were added after rounds one to four. M5 is not merged until this is settled.
+
 ## Not yet built
 - Table plates have no drawings; the journey and score plates need their drawings.
 - The tour has no camera shots and runs well under ten minutes.

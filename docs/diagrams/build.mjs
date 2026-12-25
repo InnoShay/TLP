@@ -47,19 +47,19 @@ function html(data) {
 }
 
 // Outsiders get no open risks and no internal names: these plates and words are left out.
-const PRIVATE_VIEWS = ['claims', 'quality', 'environments'];
+const PRIVATE_VIEWS = ['claims', 'quality', 'environments', 'release'];
 const PLAIN = [
   ['get_optional_api_key', 'check the key'], ['cache.get', 'look in the cache'], ['extract_claims', 'split claims'], ['search_all_sources', 'search sources'],
   ['analyze_evidence', 'judge excerpts'], ['calculate_consensus', 'weigh stances'], ['save_verification_to_cloudant', 'copy the result'], ['verify_claim', 'the verify handler'],
   ['credify_verifications', 'Cloudant copy'], ['The claim, no key', 'The claim'], ['. The popup badge says Uncertain', ''], [' A Not Verifiable answer is labelled Uncertain.', ''],
-  ['; no client calls it', ''], [', which no client calls', ''], ['ADMIN_EMAILS', 'a configured list'], ['if REDIS_URL is set', 'if configured'],
+  [' Answers healthy without checking anything.', ' Answers healthy.'], ['Answers healthy without checking anything.', 'Answers healthy.'], [' Called with no API key.', ''], ['; no client calls it', ''], [', which no client calls', ''], ['ADMIN_EMAILS', 'a configured list'], ['if REDIS_URL is set', 'if configured'],
 ];
-const BANNED = new RegExp([...PLAIN.map(([from]) => from.replace(/[.]/g, '\\.')), 'automated test', 'promises', 'no key', '_SECRET', '_API_KEY', '_APIKEY', 'ADMIN_EMAILS', 'DATABASE_URL', 'REDIS_URL'].join('|'), 'i');
+const BANNED = new RegExp([...PLAIN.map(([from]) => from.replace(/[.]/g, '\\.')), 'automated test', 'promises', 'no key', 'no api key', 'no tests run', 'without checking', 'no workflow', 'no migration', 'never re-checked', '_SECRET', '_API_KEY', '_APIKEY', 'ADMIN_EMAILS', 'DATABASE_URL', 'REDIS_URL'].join('|'), 'i');
 
 function shareable(data) {
   const clean = ({ evidence, inventory, risk, ...rest }) => rest;
   const bare = ({ file, ...rest }) => rest; // step file paths stay out of the shareable edition
-  const open = (step) => !PRIVATE_VIEWS.includes(step.view) && !/automated test|promises/i.test(step.caption);
+  const open = (step) => !PRIVATE_VIEWS.includes(step.view) && !/automated test|promises|no tests run|no workflow|without checking/i.test(step.caption);
   data = { ...data, views: data.views.filter((v) => !PRIVATE_VIEWS.includes(v.id)), plates: Object.fromEntries(Object.entries(data.plates).filter(([id]) => !PRIVATE_VIEWS.includes(id))),
     stories: data.stories.map((s) => ({ ...s, chapters: s.chapters.map((c) => ({ ...c, steps: c.steps.filter(open).map(bare) })).filter((c) => c.steps.length) })) };
   const out = { ...data, model: { elements: data.model.elements.map(clean), relationships: data.model.relationships.map(clean) }, meta: { verified: data.meta.verified, commit: '', stale: [] } };
