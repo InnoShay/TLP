@@ -21,7 +21,7 @@ const overview = {
 };
 
 const EXT = ['x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'x.appid', 'x.stt', 'x.tts', 'x.nlu'];
-const CARRIES = ['claim and excerpts', 'first eight words', 'the claim', 'the claim', 'sign-in code', 'audio', 'reasoning text', 'claim text'];
+const CARRIES = ['text and excerpts', 'first eight words', 'the claim', 'the claim', 'sign-in code', 'audio', 'reasoning text', 'claim text'];
 const containers = {
   type: 'graph',
   zones: [{ x: 1170, y: 8, w: 265, h: 735 }],

@@ -75,6 +75,21 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
   await shoot('cover');
   const data = await page.evaluate(() => ({ plates: Object.keys(window.ATLAS.plates), stories: window.ATLAS.stories.map((s) => ({ id: s.id, n: s.chapters.reduce((a, c) => a + c.steps.length + 2, 0) })) }));
   for (const p of data.plates) { await visit(page, `/plate/${p}`); await assess(`plate-${p}`, 11); }
+  for (const m of ['weigh', 'ride', 'impact/x.gemini', 'impact/app.api', 'exploded', 'assembly', 'timelapse/3', 'leaves', 'trace/verify/4', 'trace/signin/2', 'trace/key/1', 'handbook', 'filmstrip/pitch', 'outline']) {
+    await visit(page, `/${m}`);
+    const bad = await page.evaluate(() => {
+      const out = [], mode = document.querySelector('.mode');
+      if (!mode) return ['mode did not open'];
+      const stage = mode.querySelector('.mbody svg, .leaves, .outline');
+      if (!stage || stage.getBoundingClientRect().height < 100) out.push('nothing drawn');
+      if (mode.scrollWidth > mode.clientWidth + 2) out.push('scrolls sideways');
+      const side = mode.querySelector('.side'), left = mode.querySelector('.split .left svg');
+      if (side && left && left.getBoundingClientRect().right > side.getBoundingClientRect().left + 1) out.push('plate runs under the side panel');
+      return out;
+    });
+    for (const f of bad) fails.push(`${tag} ${m}: ${f}`);
+    await shoot(`mode-${m.replaceAll('/', '-')}`);
+  }
   await visit(page, '/map'); await assess('map-far', 11);
   for (const depth of ['mid', 'near']) {
     for (let i = 0; i < 9 && (await page.getAttribute('#map', 'data-depth')) !== depth; i++) await page.click('[data-z=in]');

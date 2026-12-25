@@ -113,7 +113,7 @@ function plate(r) {
     main.dataset.plate = r.id;
     wireNodes(svg); glide(svg, before);
     stopPlay = play(svg, $$('.edge', svg).filter((e) => !('still' in e.dataset)));
-    window.applyLens?.(svg);
+    window.plateTools?.(r.id, svg);
   }
   const v = V.get(r.id);
   crumbs([[v.group, '#/index'], [v.title]]);
@@ -123,6 +123,7 @@ function plate(r) {
 function route() {
   const r = parseHash();
   fromCover = document.body.classList.contains('cover');
+  $$('.node.sel').forEach((n) => n.classList.remove('sel'));
   const keep = r.page === 'plate' && main.dataset.plate === r.id;
   const keepStory = r.page === 'story' && main.dataset.story === r.id;
   const keepMap = r.page === 'map' && main.dataset.map;

@@ -1,5 +1,9 @@
 # Credify Atlas
 
+## Modes and exports
+
+The index lists the set pieces (weighing, ride the request, pull the plug, exploded view, assembly, time-lapse, where a sentence goes) and the modes (trace, gallery, handbook for print or PDF, filmstrips, text outline). Each plate has a lens menu and SVG and PNG buttons. To record a story as MP4: `node scripts/record.mjs <folder outside the repo>`.
+
 Open `index.html` in a browser. It needs no network. `shareable.html` is the same Atlas without file evidence.
 
 ```

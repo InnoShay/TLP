@@ -35,7 +35,7 @@ const stories = allStories.filter((s) => s.chapters.every((c) => c.steps.every((
 
 const FONTS = [['Cormorant Garamond', 'cormorant-garamond', [500, 600]], ['Hanken Grotesk', 'hanken-grotesk', [400, 500, 600]], ['IBM Plex Mono', 'ibm-plex-mono', [400]]];
 const fonts = FONTS.flatMap(([family, pkg, weights]) => weights.map((w) => `@font-face{font-family:'${family}';font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${readFileSync(join(dir, `node_modules/@fontsource/${pkg}/files/${pkg}-latin-${w}-normal.woff2`)).toString('base64')}) format('woff2')}`)).join('');
-const js = ['10-core', '20-draw', '30-plates', '40-app', '50-story', '60-map', '90-boot'].map((f) => read(`src/js/${f}.js`).replace(/^'use strict';\n/, '')).join('\n');
+const js = ['10-core', '20-draw', '30-plates', '40-app', '50-story', '60-map', '70-modes', '90-boot'].map((f) => read(`src/js/${f}.js`).replace(/^'use strict';\n/, '')).join('\n');
 const css = read('src/atlas.css');
 const shell = read('src/shell.html');
 
