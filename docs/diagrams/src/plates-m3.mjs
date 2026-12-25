@@ -135,7 +135,7 @@ const lifecycle = table(
   [{ w: 300, label: 'Copy' }, { w: 510, label: 'What it holds' }, { w: 450, label: 'How long it lives' }],
   [
     row('store.cache', 'Result cache', 'The whole response, found by a hash of the lower-cased text', 'One hour'),
-    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'While the file lasts; no persistent disk is declared'),
+    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file'),
     row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept'),
     row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until the next one replaces it'),
   ],
