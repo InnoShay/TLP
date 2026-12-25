@@ -9,15 +9,22 @@
 
 - M4: all 29 plates and 9 stories.
 
-## Next (M5)
-- Lenses, impact, trace, exports, set pieces, gallery mode, full verification.
-- Open `docs/diagrams/index.html`. Build and test: see README.md.
+- M5: lenses, impact, trace, set pieces, gallery, handbook, filmstrips, SVG and PNG export, text outline, a shareable edition without open-risk plates or internal names.
+
+## Using it
+- Open `docs/diagrams/index.html` and choose "Begin the tour". Build and test: see README.md.
+
+## Not yet passed
+- The blind-reader test (brief section 8, at least 14 of 15). Five rounds with new questions each time were answered fully 8, 8, 8, 11 and 9 times of 15. Missing facts were added after rounds one to four. M5 is not merged until this is settled.
 
 ## Not yet built
-- From M3 review: table plates have no drawings; the tour has no camera shots and is short; the journey and score plates need their drawings.
-- The cover's score rule should travel into the engine; today the map opens zoomed in and pulls out.
-- The heartbeat's "Records" line stands for the database, cache and Cloudant copy.
-- Exploded view, lenses, impact and trace, gallery mode, exports, set pieces.
+- Table plates have no drawings; the journey and score plates need their drawings.
+- The tour has no camera shots and runs well under ten minutes.
+- Speaker notes sit over the presented screen; there is no separate speaker window.
+- Set-piece data (traces, example weights, time-lapse dates, lenses) lives in `src/js/70-modes.js`, not in the model, so the stale check does not watch it.
+- On narrow screens, map labels can collide.
+- Exported images carry the plate only, without its title or legend.
+- The MP4 recorder (`scripts/record.mjs`) has not been run.
 
 ## Decisions
 - Atlas files live only under `docs/diagrams/`, kept out of product builds.

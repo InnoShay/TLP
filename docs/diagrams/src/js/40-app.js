@@ -34,7 +34,7 @@ function wireNodes(svg) {
     for (const e of $$('.edge', svg)) if (e.dataset.from === id || e.dataset.to === id) { e.classList.add('near'); set.add(e.dataset.from); set.add(e.dataset.to); }
     for (const n of $$('.node', svg)) if (set.has(n.dataset.node)) n.classList.add('near');
   };
-  const clear = () => { svg.classList.remove('hovering'); $$('.near', svg).forEach((x) => x.classList.remove('near')); };
+  const clear = () => { svg.classList.remove('hovering'); $$('.node.near, .edge.near', svg).forEach((x) => x.classList.remove('near')); };
   svg.addEventListener('pointerover', (ev) => {
     const n = ev.target.closest('.node[data-el]');
     clear();
@@ -84,7 +84,7 @@ function crumbs(parts) {
 /* Cover: the name, one line, the motif drawing itself. The motif is a score rule with the five bands. */
 function motif() {
   const x = 190;
-  let s = `<svg class="motif" viewBox="0 0 360 640" aria-hidden="true"><line x1="${x}" y1="20" x2="${x}" y2="620" style="--len:600"/>`;
+  let s = `<svg class="motif" viewBox="-70 0 430 640" aria-hidden="true"><line x1="${x}" y1="20" x2="${x}" y2="620" style="--len:600"/>`;
   for (let i = 0; i <= 50; i++) { const y = 620 - i * 12, major = i % 10 === 0; s += `<line x1="${x}" y1="${y}" x2="${x + (major ? 34 : i % 5 ? 8 : 18)}" y2="${y}" style="--len:40;animation-delay:${i * 18}ms"/>`; if (major) s += `<text x="${x + 44}" y="${y + 4}">${(i / 50).toFixed(2)}</text>`; }
   [[0.95, 90, 'government'], [0.9, 90, 'journal'], [0.85, 90, 'fact check'], [0.8, 90, 'news'], [0.7, 90, 'Wikipedia'], [0.3, 90, 'web']].forEach(([w, len, kind], i) => { const y = 620 - w * 600; s += `<path d="M${x - len} ${y}H${x}" style="--len:${len};animation-delay:${600 + i * 200}ms"/><text x="${x - len - 10}" y="${y + 4}" text-anchor="end">${kind} ${w.toFixed(2)}</text>`; });
   s += `<path class="needle" d="M${x - 40} 74H${x + 34}" style="--len:74;animation-delay:1600ms"/></svg>`;
@@ -113,7 +113,7 @@ function plate(r) {
     main.dataset.plate = r.id;
     wireNodes(svg); glide(svg, before);
     stopPlay = play(svg, $$('.edge', svg).filter((e) => !('still' in e.dataset)));
-    window.applyLens?.(svg);
+    window.plateTools?.(r.id, svg);
   }
   const v = V.get(r.id);
   crumbs([[v.group, '#/index'], [v.title]]);
@@ -123,6 +123,7 @@ function plate(r) {
 function route() {
   const r = parseHash();
   fromCover = document.body.classList.contains('cover');
+  $$('.node.sel').forEach((n) => n.classList.remove('sel'));
   const keep = r.page === 'plate' && main.dataset.plate === r.id;
   const keepStory = r.page === 'story' && main.dataset.story === r.id;
   const keepMap = r.page === 'map' && main.dataset.map;
@@ -162,6 +163,7 @@ function openSearch() {
   const all = [
     ...PLATES.map((id) => ({ label: V.get(id).title, kind: 'plate', href: `#/plate/${id}` })),
     ...D.stories.map((s) => ({ label: s.title, kind: 'story', href: `#/story/${s.id}/0` })),
+    ...(window.modeLinks || []),
     ...D.model.elements.map((e) => ({ label: nameOf(e), kind: e.kind, href: platesOf(e.id).length ? `#/plate/${platesOf(e.id)[0]}?sel=${e.id}` : `#/map?sel=${e.id}`, extra: e.does })),
   ];
   let hits = [], at = 0;
@@ -183,7 +185,7 @@ function openSearch() {
 
 document.addEventListener('keydown', (ev) => {
   if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); openSearch(); return; }
-  if (ev.metaKey || ev.ctrlKey || ev.altKey || $('dialog[open]') || ev.target.tagName === 'INPUT') return;
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || $('dialog[open]') || ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
   const r = parseHash(), k = ev.key.toLowerCase();
   if (r.page === 'story' && storyKey(ev)) return ev.preventDefault();
   if (k === 't') actions.theme();
@@ -202,5 +204,9 @@ function boot() {
   $$('[data-act]').forEach((b) => { b.onclick = () => actions[b.dataset.act](); });
   sync();
   addEventListener('hashchange', route);
+  // Paper is always printed in the light theme.
+  let screenTheme;
+  addEventListener('beforeprint', () => { screenTheme = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'ivory'; });
+  addEventListener('afterprint', () => { document.documentElement.dataset.theme = screenTheme; });
   document.fonts.ready.then(route);
 }

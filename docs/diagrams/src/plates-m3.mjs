@@ -17,6 +17,8 @@ const journey = graph([
   n('ext.result', 660, 250, 240, 120, { sub: 'Score and label' }),
   n('ext.sidebar', 1040, 250, 260, 120, { sub: 'One card per source' }),
   n('ext.error', 660, 500, 240, 120, { sub: 'Closes after five seconds' }),
+  note('limits', 30, 40, 660, 'Text must be 5 to 5,000 characters', 'The API rejects anything else; the popup checks only the minimum, and the right-click route checks nothing'),
+  note('retry', 740, 40, 640, 'In the popup', 'A failed call shows the error and a Retry button; nothing retries by itself'),
 ], [
   ['person.reader', 'ext.loading', 'right-click', 'request', { sides: 'rl', fo: 6, to: -0, at: [222, 292] }],
   ['ext.loading', 'ext.result', 'answer', 'response', { sides: 'rl', at: [595, 292] }],
@@ -67,7 +69,10 @@ const deployment = graph([
   n('host.render', 110, 80, 340, 76, { sub: '' }), n('host.vercel', 590, 80, 340, 76, { sub: '' }), n('env.compose', 1060, 80, 340, 76, { sub: '' }),
   n('app.api', 130, 230, 300, 110), n('store.sqlite', 130, 480, 300, 100, { sub: 'A file beside the API' }),
   n('app.site', 610, 230, 300, 110), n('app.studio', 610, 480, 300, 110),
-  note('local', 1060, 240, 340, 'On a laptop', 'API on port 8001; static files through nginx on port 8000'),
+  note('local', 1060, 210, 340, 'On a laptop', 'API on port 8001; static files through nginx on port 8000'),
+  note('compose-data', 1060, 340, 340, 'Compose keeps data', 'It mounts the backend folder, so the database file stays on the laptop'),
+  note('point', 1060, 480, 340, 'To use a local API', 'Studio does so by itself on localhost. The extension needs its address edited in the background and popup scripts, and in its permissions'),
+  note('zip', 610, 345, 300, 'The site’s download', 'A zip: unzip, then Load unpacked in Developer Mode'),
 ], [
   ['app.api', 'store.sqlite', 'reads and writes', 'write', { sides: 'bt', at: [280, 410] }],
   ['app.studio', 'app.api', 'HTTPS /api', 'request', { sides: 'lr', mid: 520, at: [520, 420] }],
@@ -78,8 +83,8 @@ const weights = table(
   [{ w: 300, label: 'Kind of source' }, { w: 140, label: 'Weight' }, { w: 640, label: 'On the scale', bar: 1 }],
   WEIGHTS.map(([k, w], i) => keyed(`r.w${i}`, k, w, '')),
   {
-    y: 190, x: 180, rowH: 66,
-    nodes: [n('svc.aggregator', 180, 20, 300, 90, { sub: 'Sorts each source by address' }), n('svc.analyzer', 640, 20, 300, 90, { sub: 'Gives stance and relevance' }), n('svc.consensus', 1100, 20, 300, 90, { sub: 'Weight × relevance' })],
+    y: 170, x: 180, rowH: 58,
+    nodes: [note('gemini', 40, 560, 660, 'Gemini calls', 'One to split the text, then one per excerpt, one after another. Several keys may be listed: each call takes the next; a failed call is not retried on another'), note('typing', 740, 560, 660, 'How a source gets its kind', 'By its address: government, news, journal, then fact check and Wikipedia; otherwise web. Wikipedia and Fact Check searches set their own kind'), n('svc.aggregator', 180, 20, 300, 90, { sub: 'Sorts each source by address' }), n('svc.analyzer', 640, 20, 300, 90, { sub: 'Gives stance and relevance' }), n('svc.consensus', 1100, 20, 300, 90, { sub: 'Weight × relevance' })],
     edges: [['svc.aggregator', 'svc.analyzer', 'excerpts', 'request', straight], ['svc.analyzer', 'svc.consensus', 'stances', 'request', straight]],
   },
 );
@@ -91,8 +96,10 @@ const score = graph([
   box('cap', 850, 80, 320, 130, 'Cap it', '0.85 + 0.12 × mean weight of the supporting sources'),
   box('cut', 850, 240, 320, 120, 'Multiply by 0.98', 'The last haircut'),
   note('bands', 1240, 190, 190, 'Label', 'Verified from 0.80\nLikely True from 0.60\nUncertain from 0.40\nLikely False from 0.20\nFalse below'),
-  note('conf', 40, 520, 660, 'Confidence, kept apart', 'min(sources ÷ 5, 1) × agreement × 0.95'),
+  note('conf', 40, 520, 660, 'Confidence, kept apart', 'min(sources ÷ 5, 1) × agreement × 0.95\nAgreement: the larger of supporting or contradicting, over both together; 0.5 if all are neutral. It does not change the label'),
   note('none', 850, 520, 420, 'No claim or no evidence', 'Not Verifiable, score 0'),
+  note('kept', 40, 650, 660, 'What counts as a claim', 'Only factual or statistical ones are kept. Opinions and predictions are dropped, and with none left nothing is searched'),
+  note('reason', 850, 650, 540, 'The reasoning sentence', 'A fixed template, not written by a model: the number of sources, then one line by whether support or contradiction is commoner'),
 ], [
   ['svc.consensus', 'avg', 'starts with', 'flow', { sides: 'bt', at: [250, 170] }],
   ['avg', 'q', '', 'flow', straight],
@@ -104,16 +111,19 @@ const score = graph([
 const failures = table(
   [{ w: 330, label: 'When this fails' }, { w: 930, label: 'What happens' }],
   [
-    row('svc.extractor', 'Gemini, while splitting', 'The whole text is treated as one factual claim'),
+    row('svc.extractor', 'Gemini, while splitting', 'The whole text is one claim; the answer is not marked as degraded and is cached as usual'),
     row('svc.analyzer', 'Gemini, while judging', 'Shared words and a list of denial words stand in for judgment'),
     row('svc.aggregator', 'A search source', 'It adds nothing; with no evidence at all the answer is Not Verifiable'),
     row('svc.cache', 'Redis, at start-up', 'The cache is kept in memory instead'),
-    row('store.sqlite', 'Saving to the database', 'The save is rolled back and logged; the answer is still returned'),
+    row('store.sqlite', 'Saving to the database', 'Rolled back and logged; the answer is still cached, copied and returned'),
     row('svc.cloudant', 'The Cloudant writer', 'The error is logged and the run carries on'),
     row('store.cloudant', 'Cloudant not configured', 'No copy is made; the database remains the record'),
     row('ext.error', 'The API call itself', 'Verification Failed is shown; nothing is queued or retried'),
+    plain('No claim or no evidence', 'Score 0, Not Verifiable; not saved or cached. The popup badge says Uncertain'),
+    plain('Speech not set up', 'Both speech routes return an error saying it is not configured'),
+    plain('Language not set up', 'The route answers with empty insights and a message saying so'),
   ],
-  { rowH: 72 },
+  { rowH: 56 },
 );
 
 const INT = [['x.gemini', 'Whole text, excerpts', 'Claims and stance', 'Falls back to simple rules'], ['x.ddg', 'First eight words', 'News and web results', 'No results from it'], ['x.wikipedia', 'The claim', 'Snippets and one summary', 'No results from it'], ['x.factcheck', 'The claim, no key', 'Meant for published ratings', 'Silently ignored'], ['x.appid', 'Sign-in code', 'Signs developers in', 'Sign-in returns an error'], ['x.stt', 'Recorded audio', 'Transcribes the microphone', 'The request fails'], ['x.tts', 'Reasoning text', 'Reads it aloud', 'The request fails'], ['x.nlu', 'Claim text', 'Tone, keywords, entities', 'Empty insights with a message']];
@@ -132,12 +142,12 @@ const endpoints = table(
 );
 
 const lifecycle = table(
-  [{ w: 300, label: 'Copy' }, { w: 510, label: 'What it holds' }, { w: 450, label: 'How long it lives' }],
+  [{ w: 230, label: 'Copy' }, { w: 360, label: 'What it holds' }, { w: 250, label: 'How long it lives' }, { w: 480, label: 'Read back by' }],
   [
-    row('store.cache', 'Result cache', 'The whole response, found by a hash of the lower-cased text', 'One hour'),
-    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file'),
-    row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept'),
-    row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until the next one replaces it'),
+    row('store.cache', 'Result cache', 'The whole response, keyed by a hash of the lower-cased text', 'One hour', 'A repeat: no search, save or copy; a key still logs it'),
+    row('store.sqlite', 'SQLite database', 'Claim, verdict and evidence', 'As long as its local file', 'Verdicts only, by GET /api/history, which no client calls'),
+    row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept', 'Nothing in the code'),
+    row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until replaced', 'The popup, when it opens'),
   ],
   { rowH: 100, y: 120 },
 );
@@ -171,6 +181,8 @@ const er = graph([
   n('table.users', 20, 460, 300, 190, { sub: 'id · email · password_hash · role · created_at' }),
   n('table.api_keys', 520, 460, 300, 190, { sub: 'id · user_id · key · name · is_active · created_at' }),
   n('table.api_logs', 1020, 460, 300, 220, { sub: 'id · api_key_id · endpoint · request_payload · response_status · score · latency · created_at' }),
+  note('risk-migrate', 20, 335, 620, 'Tables are created at start-up', 'Another database needs its address set and its driver added. No migration step for new columns. A database that cannot be opened stops start-up; a missing Redis or Cloudant is only switched off'),
+  note('risk-recheck', 700, 335, 620, 'A stored verdict is never re-checked', 'No scheduled or background job; the same text is checked afresh after the cache hour'),
 ], [
   ['table.claims', 'table.verifications', '1 to many', 'rel', straight],
   ['table.verifications', 'table.evidence', '1 to many', 'rel', straight],
@@ -198,7 +210,7 @@ const dataflow = graph([
 const popup = seq(
   [['store.browser', 'Storage'], ['ext.popup', 'Popup'], ['api.router.verify', 'Verify'], ['api.router.speech', 'Speech'], ['x.tts', 'Watson']],
   [
-    m('store.browser', 'ext.popup', 'last selection', { type: 'response' }),
+    m('store.browser', 'ext.popup', 'last selection and result, on opening', { type: 'response' }),
     m('ext.popup', 'api.router.verify', 'POST /api/verify {text}'),
     m('api.router.verify', 'ext.popup', 'score and sources', { type: 'response' }),
     m('ext.popup', 'store.browser', 'save result', { type: 'write' }),
@@ -235,16 +247,20 @@ const signin = seq(
     m('x.appid', 'api.router.auth', 'returns with a code', { type: 'response' }),
     m('api.router.auth', 'x.appid', 'exchange the code'),
     m('x.appid', 'api.router.auth', 'identity tokens', { type: 'response' }),
-    m('api.router.auth', 'table.users', 'save person and role', { type: 'write' }),
-    m('api.router.auth', 'studio.auth', 'seven-day token', { type: 'response' }),
+    m('api.router.auth', 'table.users', 'save person; admin by App ID role or listed email', { type: 'write' }),
+    m('api.router.auth', 'studio.auth', 'seven-day token, kept in localStorage', { type: 'response' }),
+    m('studio.auth', 'api.router.auth', 'keys and logs, token as Bearer'),
+    m('api.router.auth', 'studio.auth', 'if 401, Studio signs out', { type: 'error' }),
   ],
 );
 
 const apikey = graph([
-  box('ep.post.auth.keys', 60, 290, 300, 130, 'No key yet', 'Create key makes a new sk_live_ string'),
+  box('ep.post.auth.keys', 60, 290, 300, 130, 'Not yet created', 'Create key makes a new sk_live_ string'),
+  note('usage', 540, 40, 360, 'Usage is a count of its log rows', 'One row per answered request; a rejected or crashed one is not logged'),
+  note('analytics', 60, 40, 420, 'Studio analytics', 'The three headline figures are fixed text; only per-key usage is counted'),
   n('table.api_keys', 560, 290, 320, 130, { sub: 'State: active' }),
-  box('ep.delete.auth.keys.key_id', 1080, 290, 300, 130, 'Deleted', 'Its logs are removed first, then the key'),
-  box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Still active; the old string stops matching'),
+  box('ep.delete.auth.keys.key_id', 1080, 290, 300, 130, 'Deleted', 'Logs and usage go first, then the key'),
+  box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Same row, so usage and logs stay; old string no longer matches'),
 ], [
   ['ep.post.auth.keys', 'table.api_keys', 'create', 'flow', straight],
   ['table.api_keys', 'ep.delete.auth.keys.key_id', 'delete', 'flow', straight],
