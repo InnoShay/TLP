@@ -42,7 +42,15 @@
      {
       "view": "context",
       "focus": [
-       "app.api"
+       "app.api",
+       "x.gemini",
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck",
+       "x.appid",
+       "x.stt",
+       "x.tts",
+       "x.nlu"
       ],
       "caption": "Around the API stand search engines, a language model and IBM services.",
       "notes": "",
@@ -127,7 +135,7 @@
       "focus": [
        "table.api_keys"
       ],
-      "caption": "They make a key. Requests carrying it are logged with their latency.",
+      "caption": "They make a key. Claims checked with it are logged with their latency.",
       "notes": "",
       "packets": []
      }
@@ -157,7 +165,7 @@
      {
       "view": "heartbeat",
       "focus": [
-       "svc.cache"
+       "api.router.verify"
       ],
       "caption": "Asked before within the hour? The stored answer returns at once.",
       "notes": "",
@@ -172,8 +180,7 @@
      {
       "view": "heartbeat",
       "focus": [
-       "svc.extractor",
-       "x.gemini"
+       "svc.extractor"
       ],
       "caption": "Gemini splits the text into claims. Only the first is checked.",
       "notes": "State this limit plainly.",
@@ -188,10 +195,7 @@
      {
       "view": "heartbeat",
       "focus": [
-       "svc.aggregator",
-       "x.ddg",
-       "x.wikipedia",
-       "x.factcheck"
+       "svc.aggregator"
       ],
       "caption": "DuckDuckGo is searched first, then Wikipedia and Google Fact Check together.",
       "notes": "",
@@ -206,12 +210,17 @@
      {
       "view": "heartbeat",
       "focus": [
-       "svc.analyzer",
-       "x.gemini"
+       "svc.analyzer"
       ],
       "caption": "Each excerpt is judged: supports, contradicts or neutral, with a relevance.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.analyzer",
+        "label": "analyze_evidence",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "weights",
@@ -220,7 +229,11 @@
       ],
       "caption": "A government page counts 0.95. An ordinary web page counts 0.30.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "mark": [
+       "r.w0",
+       "r.w5"
+      ]
      },
      {
       "view": "score",
@@ -229,13 +242,17 @@
       ],
       "caption": "Weighted stances are averaged, capped by source quality, then multiplied by 0.98.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "mark": [
+       "avg",
+       "cap",
+       "cut"
+      ]
      },
      {
       "view": "heartbeat",
       "focus": [
-       "store.sqlite",
-       "store.cache"
+       "store.sqlite"
       ],
       "caption": "The verdict is stored, cached, and drawn on the reader's page.",
       "notes": "",
@@ -268,6 +285,9 @@
      {
       "view": "dataflow",
       "focus": [
+       "person.reader",
+       "app.extension",
+       "app.api",
        "x.gemini",
        "x.ddg",
        "x.wikipedia",
@@ -300,7 +320,7 @@
        "svc.analyzer"
       ],
       "caption": "If Gemini fails, shared words decide the stance.",
-      "notes": "The fallback is in evidence_analyzer.py.",
+      "notes": "The fallback lives in the stance analyser.",
       "packets": []
      },
      {
@@ -311,14 +331,17 @@
       ],
       "caption": "Some things the site shows are not in the code: live uptime, signatures, batch.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "mark": [
+       "r.signed"
+      ]
      }
     ]
    },
    {
     "title": "Something breaks",
     "question": "What if a service is down?",
-    "answer": "Most failures degrade quietly; speech returns errors.",
+    "answer": "Most failures degrade quietly; speech and sign-in return errors.",
     "steps": [
      {
       "view": "integrations",
@@ -334,8 +357,7 @@
      {
       "view": "failures",
       "focus": [
-       "store.sqlite",
-       "store.cloudant"
+       "store.sqlite"
       ],
       "caption": "A failed save is logged, and the reader still gets an answer.",
       "notes": "",
@@ -346,13 +368,16 @@
    {
     "title": "Shipping",
     "question": "How does a change reach readers?",
-    "answer": "Hosts deploy the code; no tests stand between a change and readers.",
+    "answer": "Hosts deploy the API and site; the extension is zipped by hand. No tests stand in the way.",
     "steps": [
      {
       "view": "deployment",
       "focus": [
        "host.render",
-       "host.vercel"
+       "host.vercel",
+       "app.api",
+       "app.site",
+       "app.studio"
       ],
       "caption": "Render runs the API. Vercel serves the site and Studio.",
       "notes": "",
@@ -360,12 +385,13 @@
      },
      {
       "view": "release",
-      "focus": [
-       "host.vercel"
-      ],
-      "caption": "Nothing checks a change automatically before it goes live.",
+      "focus": [],
+      "caption": "No tests or CI workflow check a change before it goes live.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "mark": [
+       "commit"
+      ]
      },
      {
       "view": "quality",
@@ -381,23 +407,26 @@
    {
     "title": "What is next",
     "question": "What is planned?",
-    "answer": "The README's second version: none of it is in the code.",
+    "answer": "Version two is still on paper.",
     "steps": [
      {
       "view": "claims",
-      "focus": [
-       "site.docs"
-      ],
-      "caption": "Multi-model checking, hosted nodes and image analysis are listed as future work.",
+      "focus": [],
+      "caption": "Cross-model synthesis, reputation oracles, hosted nodes and media analysis are future work.",
       "notes": "",
-      "packets": []
+      "packets": [],
+      "mark": [
+       "r.future"
+      ]
      },
      {
       "view": "overview",
       "focus": [
+       "person.reader",
+       "app.extension",
        "app.api"
       ],
-      "caption": "Today: one model, one claim per request, three places searched.",
+      "caption": "Today: highlight, search, weigh, answer. One claim per request.",
       "notes": "",
       "packets": []
      }
@@ -617,7 +646,6 @@
      {
       "view": "heartbeat",
       "focus": [
-       "ext.content",
        "ext.background"
       ],
       "caption": "The page shows the sentence held while the service worker calls the API.",
@@ -634,9 +662,7 @@
       "view": "heartbeat",
       "focus": [
        "api.router.verify",
-       "svc.cache",
-       "svc.extractor",
-       "x.gemini"
+       "svc.extractor"
       ],
       "caption": "A cached answer returns at once. Otherwise claims are extracted, and only the first is checked.",
       "notes": "",
@@ -657,11 +683,7 @@
       "view": "heartbeat",
       "focus": [
        "svc.aggregator",
-       "svc.analyzer",
-       "x.gemini",
-       "x.ddg",
-       "x.wikipedia",
-       "x.factcheck"
+       "svc.analyzer"
       ],
       "caption": "Three sources are searched, then each excerpt is judged, one at a time.",
       "notes": "",

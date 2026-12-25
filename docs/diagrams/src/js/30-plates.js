@@ -37,11 +37,11 @@ function sequence(svg, p) {
   const life = el('g', {}, svg), routes = el('g', {}, svg), heads = el('g', {}, svg);
   p.parts.forEach(([id, label], i) => {
     const e = E.get(id), x = xs.get(id);
-    el('line', { x1: x, y1: headH, x2: x, y2: H - 8, class: 'hair' }, life);
+    el('line', { x1: x, y1: headH, x2: x, y2: Math.min(H - 8, headH + 66 + (p.msgs.length - 1) * step), class: 'hair' }, life);
     const g = el('g', { class: `node st-${e?.status || 'built'}`, 'data-el': e ? id : null, 'data-node': id, tabindex: e ? 0 : null, role: e ? 'button' : null, 'aria-label': e ? `${nameOf(e)}. ${e.does}` : label }, heads);
     const w = gap - 8;
     el('rect', { x: x - w / 2, y: top + 4, width: w, height: headH - 8, rx: 3, class: e?.kind === 'external' ? 'shape main bare' : 'shape main' }, g);
-    const lines = wrap(label || nameOf(e), w - 12, 'label', 2);
+    const lines = wrap((label || nameOf(e)) + (e && STATUS_WORD[e.status] ? ` · ${STATUS_WORD[e.status]}` : ''), w - 12, 'label', 2);
     lines.forEach((l, k) => text(g, x, top + headH / 2 + 5 + (k - (lines.length - 1) / 2) * 20, l, 'label', { anchor: 'middle' }));
     el('rect', { x: x - w / 2 - 4, y: top, width: w + 8, height: headH, rx: 4, class: 'focus-rule' }, g);
     g.classList.add('enter'); g.style.animationDelay = `${i * 40}ms`;
@@ -62,6 +62,34 @@ function sequence(svg, p) {
     g.classList.add('enter'); g.style.animationDelay = `${200 + i * 60}ms`;
   });
 }
+
+/* A ruled table whose rows are objects: they can be chosen, lit and dimmed like any node. */
+DRAW.table = (svg, p) => {
+  if (p.nodes) graph(svg, p);
+  const total = p.cols.reduce((a, c) => a + c.w, 0), x0 = p.x ?? (W - total) / 2, rowH = p.rowH ?? 60;
+  let y = p.y ?? 30, x = x0;
+  for (const c of p.cols) { text(svg, x + 12, y, c.label, 'caps'); x += c.w; }
+  y += 14;
+  el('line', { x1: x0, y1: y, x2: x0 + total, y2: y, class: 'rule' }, svg);
+  p.rows.forEach((r, i) => {
+    const e = r.el && E.get(r.el), top = y + i * rowH;
+    const g = el('g', { class: `node st-${e?.status || 'built'} row`, 'data-el': e ? r.el : null, 'data-node': r.el || r.key || `row${i}`, tabindex: e ? 0 : null, role: e ? 'button' : null, 'aria-label': r.cells.map((c) => (c === '@name' ? nameOf(e) : c)).join(', ') }, svg);
+    el('rect', { x: x0, y: top + 2, width: total, height: rowH - 4, class: 'shape main bare' }, g);
+    let cx = x0;
+    p.cols.forEach((col, k) => {
+      const value = r.cells[k] === '@name' ? nameOf(e) + (STATUS_WORD[e.status] ? ` · ${STATUS_WORD[e.status]}` : '') : r.cells[k];
+      if (col.bar != null) { const v = Number(r.cells[col.bar]); el('rect', { x: cx + 12, y: top + rowH / 2 - 2, width: col.w - 24, height: 4, class: 'hair' }, g); el('rect', { x: cx + 12, y: top + rowH / 2 - 2, width: (col.w - 24) * v, height: 4, fill: 'var(--accent)' }, g); }
+      else if (value) {
+        const style = col.mono ? 'mono' : k === 0 ? 'name' : 'label';
+        const lines = wrap(value, col.w - 24, k === 0 && !col.mono ? 'name' : 'label', 2);
+        lines.forEach((l, j) => text(g, cx + 12, top + rowH / 2 + 6 + (j - (lines.length - 1) / 2) * 21, l, style));
+      }
+      cx += col.w;
+    });
+    el('rect', { x: x0 - 4, y: top, width: total + 8, height: rowH, rx: 4, class: 'focus-rule' }, g);
+    el('line', { x1: x0, y1: top + rowH, x2: x0 + total, y2: top + rowH, class: 'hair' }, svg);
+  });
+};
 
 /* The extension's tooltip, side panel and popup, redrawn as simplified line drawings. Example values are labelled. */
 const CLAIM = '“The moon orbits the Earth every 27 days.”';
@@ -166,7 +194,7 @@ function legend(box, svg) {
   const dash = { request: '', response: '12 7', event: '2 6', write: '', error: '8 4 2 4' };
   const out = Object.entries(types).filter(([t]) => $(`.edge.ty-${t}`, svg)).map(([t, label]) =>
     `<span><svg viewBox="0 0 30 10"><line x1="0" y1="5" x2="30" y2="5" style="stroke:var(--rule);stroke-width:1.5;stroke-dasharray:${dash[t]}"/>${t === 'write' ? '<circle cx="4" cy="5" r="4" style="fill:var(--rule)"/>' : ''}</svg>${label}</span>`);
-  const st = [['partial', 'Half-ruled: partial', '18 4'], ['planned', 'Dashed: planned', '8 6'], ['proposed', 'Dotted: proposed', '2 5']].filter(([s]) => $(`.st-${s}`, svg));
+  const st = [['partial', 'Half-ruled: partial', '18 4'], ['planned', 'Dashed: planned', '8 6'], ['proposed', 'Dotted: proposed', '2 5']].filter(([s]) => $(`.st-${s}:not(.row)`, svg));
   for (const [, label, d] of st) out.push(`<span><svg viewBox="0 0 30 10"><line x1="0" y1="5" x2="30" y2="5" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:${d}"/></svg>${label}</span>`);
   box.innerHTML = out.join('');
 }

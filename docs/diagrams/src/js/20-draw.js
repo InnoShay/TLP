@@ -110,7 +110,7 @@ function edge(parent, pts, label, type = 'request', o = {}) {
   const line = el('path', { d: pathData(pts), class: 'line' }, g);
   const [p, q] = [pts[pts.length - 2], pts[pts.length - 1]];
   const a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
-  el('path', { d: 'M0 0L-10 -4.5L-10 4.5Z', class: 'head', transform: `translate(${q}) rotate(${a})` }, g);
+  if (type !== 'rel') el('path', { d: 'M0 0L-10 -4.5L-10 4.5Z', class: 'head', transform: `translate(${q}) rotate(${a})` }, g);
   if (type === 'write') el('circle', { cx: pts[0][0], cy: pts[0][1], r: 4.5, class: 'head' }, g);
   if (type === 'error') { const m = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2]; el('path', { d: 'M-6-6L6 6M6-6L-6 6', class: 'head', style: 'stroke:var(--error);stroke-width:2', transform: `translate(${m})` }, g); }
   if (label) {
