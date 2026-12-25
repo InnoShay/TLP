@@ -41,3 +41,8 @@ Thumbs.db
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Atlas (docs/diagrams)
+docs/diagrams/node_modules/
+docs/diagrams/test-results/
+docs/diagrams/exports/
