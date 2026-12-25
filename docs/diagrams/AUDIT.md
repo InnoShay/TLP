@@ -67,6 +67,7 @@ Seen while running it: on Apple-silicon macOS `requirements.txt` does not pull i
 | Three or more independent sources; "hallucination consensus" guardrails; sub-500 ms extraction; SDK for mobile and third parties | README | None is enforced, measured or present | Proposed |
 | MIT licence | README badge | No licence file | Contradiction |
 | API on port 8000 | README | Studio on localhost and Docker Compose expect 8001 | Contradiction |
+| Gemini 2.5 Flash | site boot screen | The configured model is `gemini-2.5-flash-lite` | Contradiction |
 | Every claim in a text is verified | site | Only the first claim | Partial |
 | Label bands 0.85 / 0.70 / 0.50 / 0.30 | site classification table | 0.80 / 0.60 / 0.40 / 0.20 | Contradiction |
 | PostgreSQL, OpenAI, NewsAPI, government data feed | `sequence-diagram.html` | SQLite, Gemini, DuckDuckGo, Fact Check | Contradiction |

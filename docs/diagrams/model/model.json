@@ -544,7 +544,7 @@
      "symbol": "extract_claims"
     }
    ],
-   "tech": "Gemini 2.5 Flash",
+   "tech": "Gemini 2.5 Flash-Lite",
    "onFailure": "Treats the whole text as one factual claim and carries on.",
    "inventory": [
     "dep:py/google-generativeai",
