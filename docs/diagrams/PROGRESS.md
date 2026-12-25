@@ -2,11 +2,17 @@
 
 ## Done
 - M0: brief saved, ignore entries, this file (merged).
-- M1: AUDIT.md, CHECKLIST.md, model, inventory and check scripts, plate catalogue, story scripts.
+- M1: AUDIT.md, CHECKLIST.md, model, inventory and check scripts, plate catalogue, story scripts (merged).
+- M2: design slice. Cover, map with three depths and one dive, plates 01, 04, 07, 09 and 13, the "Verify from any page" story, build, checks and browser test.
 
 ## Next
-- M2: SIGNATURE.md, design system, renderer, one vertical slice.
-- Run the check with `node docs/diagrams/scripts/check.mjs`.
+- M3: remaining essential plates, grand tour, core flow stories.
+- Open `docs/diagrams/index.html`. Build and test: see README.md.
+
+## Not yet built
+- The cover's score rule should travel into the engine; today the map opens zoomed in and pulls out.
+- The heartbeat's "Records" line stands for the database, cache and Cloudant copy.
+- 24 plates, 8 stories, exploded view, lenses, impact and trace, gallery mode, exports, set pieces.
 
 ## Decisions
 - Atlas files live only under `docs/diagrams/`, kept out of product builds.

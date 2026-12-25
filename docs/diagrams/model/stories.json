@@ -193,7 +193,7 @@
        "x.wikipedia",
        "x.factcheck"
       ],
-      "caption": "DuckDuckGo, Wikipedia and Google Fact Check are searched at the same time.",
+      "caption": "DuckDuckGo is searched first, then Wikipedia and Google Fact Check together.",
       "notes": "",
       "packets": [
        {
@@ -624,9 +624,9 @@
       "notes": "",
       "packets": [
        {
-        "edge": "ext.background->ext.content",
-        "label": "showLoading",
-        "type": "event"
+        "edge": "ext.background->api.router.verify",
+        "label": "POST /api/verify",
+        "type": "request"
        }
       ]
      },
@@ -634,38 +634,71 @@
       "view": "heartbeat",
       "focus": [
        "api.router.verify",
-       "svc.extractor"
+       "svc.cache",
+       "svc.extractor",
+       "x.gemini"
       ],
-      "caption": "The router checks the cache, then asks for claims.",
+      "caption": "A cached answer returns at once. Otherwise claims are extracted, and only the first is checked.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.cache",
+        "label": "cache.get",
+        "type": "request"
+       },
+       {
+        "edge": "api.router.verify->svc.extractor",
+        "label": "extract_claims",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "heartbeat",
       "focus": [
        "svc.aggregator",
-       "svc.analyzer"
+       "svc.analyzer",
+       "x.gemini",
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
       ],
-      "caption": "Sources arrive together; each is judged one after another.",
+      "caption": "Three sources are searched, then each excerpt is judged, one at a time.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.aggregator",
+        "label": "search_all_sources",
+        "type": "request"
+       },
+       {
+        "edge": "api.router.verify->svc.analyzer",
+        "label": "analyze_evidence",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "heartbeat",
       "focus": [
        "svc.consensus"
       ],
-      "caption": "The stances settle into one score and a label.",
+      "caption": "With evidence, the stances settle into one score. Without it: Not Verifiable.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.consensus",
+        "label": "calculate_consensus",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "wireframes",
       "focus": [
-       "ext.result",
-       "ext.error"
+       "ext.result"
       ],
-      "caption": "The tooltip shows the verdict. If the call fails, it says so and leaves.",
+      "caption": "The tooltip shows the score and the label, with a way into the sources.",
       "notes": "",
       "packets": []
      }
