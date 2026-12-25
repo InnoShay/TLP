@@ -22,6 +22,7 @@ for (const [view, p] of Object.entries(plates)) {
   const v = views.find((x) => x.id === view);
   if (!v) fails.push(`layout for unknown view ${view}`);
   for (const node of p.nodes ?? []) if (!node.shape && (!ids.has(node.id) || !v.members.includes(node.id))) fails.push(`layout ${view}: ${node.id} is not a member`);
+  for (const r of p.rows ?? []) if (r.el && !v.members.includes(r.el)) fails.push(`layout ${view}: ${r.el} is not a member`);
   for (const [id] of p.parts ?? []) if (!v.members.includes(id)) fails.push(`layout ${view}: ${id} is not a member`);
 }
 for (const node of [...map.nodes, ...map.inner]) if (!ids.has(node.id)) fails.push(`map: unknown element ${node.id}`);
@@ -66,7 +67,8 @@ if (overlay) {
   }
   const share = outputs['shareable.html'];
   const files = [...new Set(model.elements.flatMap((e) => e.evidence.map((v) => v.file)))];
-  const leaked = files.filter((f) => share.includes(f));
+  const body = share.replace(/url\(data:[^)]*\)/g, '');
+  const leaked = [...files.filter((f) => body.includes(f)), ...(body.match(/\b(backend|extension|platform|landing)\/[\w./*-]+\.\w+/g) ?? [])];
   if (leaked.length) { console.log(`shareable edition names files: ${leaked.join(', ')}`); process.exit(1); }
   if (stale.length) { console.log(`STALE: ${stale.join(', ')}. Run the build.`); process.exit(1); }
   console.log(`BUILD OK: ${Object.keys(plates).length} plates laid out, ${stories.length} stories, ${Math.round(outputs['index.html'].length / 1024)} kB`);

@@ -86,6 +86,7 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
       await visit(page, `/story/${s.id}/${i}`);
       await assess(`story-${s.id}-${i}`, size[0] >= 1440 ? 16 : 11);
       forward.push(await page.evaluate(signature));
+      if (await page.evaluate(() => { const svg = document.querySelector('#stage .stage svg'); return svg && !svg.querySelector('.node.on, .edge.on'); })) fails.push(`${tag} story ${s.id}/${i}: nothing is lit`);
       const caption = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.card p') || document.querySelector('#caption p')).fontSize));
       if (caption < 24) fails.push(`${tag} story ${s.id}/${i}: caption ${caption}px`);
     }

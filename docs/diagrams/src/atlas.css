@@ -57,6 +57,7 @@ svg text{fill:var(--text);font-family:var(--sans)}
 .muted{fill:var(--muted)}.accent{fill:var(--accent)}
 .shape{fill:var(--surface);stroke:var(--rule);stroke-width:1}
 .shape.bare{fill:none}
+.row .shape.main{stroke:none;fill:transparent}
 .st-partial .shape.main{stroke-dasharray:18 4}
 .st-planned .shape.main{stroke-dasharray:8 6}
 .st-proposed .shape.main{stroke-dasharray:2 5}

@@ -41,7 +41,7 @@ function paint(i) {
       glide(renderPlate(stage, st.view), before);
       story.view = st.view;
     }
-    const svg = $('.stage svg', stage), focus = new Set(st.focus), done = st.focus.includes('svc.consensus'), sent = new Set((st.packets || []).map((p) => p.edge));
+    const svg = $('.stage svg', stage), focus = new Set(st.focus), done = st.focus.includes('svc.consensus') || st.focus.includes('store.sqlite'), sent = new Set((st.packets || []).map((p) => p.edge));
     $$('.node', svg).forEach((n) => n.classList.toggle('on', focus.has(n.dataset.el)));
     const edges = $$('.edge', svg);
     // Named routes light by name; unnamed ones (calls made inside one service) light when both ends are in focus.

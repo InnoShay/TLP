@@ -78,7 +78,8 @@ const heartbeat = {
   ],
 };
 
-export const plates = { overview, containers, backend, heartbeat, wireframes: { type: 'wireframes' } };
+import { platesM3 } from './plates-m3.mjs';
+export const plates = { overview, containers, backend, heartbeat, wireframes: { type: 'wireframes' }, ...platesM3 };
 
 /* The map: world 3400 by 2100. */
 const at = (id, x, y, w, h, extra) => n(id, x, y, w, h, extra);

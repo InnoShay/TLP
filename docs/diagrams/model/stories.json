@@ -211,7 +211,13 @@
       ],
       "caption": "Each excerpt is judged: supports, contradicts or neutral, with a relevance.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.analyzer",
+        "label": "analyze_evidence",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "weights",
