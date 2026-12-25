@@ -34,7 +34,7 @@ function wireNodes(svg) {
     for (const e of $$('.edge', svg)) if (e.dataset.from === id || e.dataset.to === id) { e.classList.add('near'); set.add(e.dataset.from); set.add(e.dataset.to); }
     for (const n of $$('.node', svg)) if (set.has(n.dataset.node)) n.classList.add('near');
   };
-  const clear = () => { svg.classList.remove('hovering'); $$('.near', svg).forEach((x) => x.classList.remove('near')); };
+  const clear = () => { svg.classList.remove('hovering'); $$('.node.near, .edge.near', svg).forEach((x) => x.classList.remove('near')); };
   svg.addEventListener('pointerover', (ev) => {
     const n = ev.target.closest('.node[data-el]');
     clear();
@@ -163,6 +163,7 @@ function openSearch() {
   const all = [
     ...PLATES.map((id) => ({ label: V.get(id).title, kind: 'plate', href: `#/plate/${id}` })),
     ...D.stories.map((s) => ({ label: s.title, kind: 'story', href: `#/story/${s.id}/0` })),
+    ...(window.modeLinks || []),
     ...D.model.elements.map((e) => ({ label: nameOf(e), kind: e.kind, href: platesOf(e.id).length ? `#/plate/${platesOf(e.id)[0]}?sel=${e.id}` : `#/map?sel=${e.id}`, extra: e.does })),
   ];
   let hits = [], at = 0;
@@ -184,7 +185,7 @@ function openSearch() {
 
 document.addEventListener('keydown', (ev) => {
   if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); openSearch(); return; }
-  if (ev.metaKey || ev.ctrlKey || ev.altKey || $('dialog[open]') || ev.target.tagName === 'INPUT') return;
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || $('dialog[open]') || ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
   const r = parseHash(), k = ev.key.toLowerCase();
   if (r.page === 'story' && storyKey(ev)) return ev.preventDefault();
   if (k === 't') actions.theme();
@@ -203,5 +204,9 @@ function boot() {
   $$('[data-act]').forEach((b) => { b.onclick = () => actions[b.dataset.act](); });
   sync();
   addEventListener('hashchange', route);
+  // Paper is always printed in the light theme.
+  let screenTheme;
+  addEventListener('beforeprint', () => { screenTheme = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'ivory'; });
+  addEventListener('afterprint', () => { document.documentElement.dataset.theme = screenTheme; });
   document.fonts.ready.then(route);
 }

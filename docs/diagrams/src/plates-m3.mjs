@@ -68,7 +68,11 @@ const deployment = graph([
   n('host.render', 110, 80, 340, 76, { sub: '' }), n('host.vercel', 590, 80, 340, 76, { sub: '' }), n('env.compose', 1060, 80, 340, 76, { sub: '' }),
   n('app.api', 130, 230, 300, 110), n('store.sqlite', 130, 480, 300, 100, { sub: 'A file beside the API' }),
   n('app.site', 610, 230, 300, 110), n('app.studio', 610, 480, 300, 110),
-  note('local', 1060, 240, 340, 'On a laptop', 'API on port 8001; static files through nginx on port 8000'),
+  note('local', 1060, 210, 340, 'On a laptop', 'API on port 8001; static files through nginx on port 8000'),
+  note('compose-data', 1060, 340, 340, 'Compose keeps data', 'It mounts the backend folder, so the database file stays on the laptop'),
+  note('point', 1060, 480, 340, 'To use a local API', 'Studio does so by itself on localhost. The extension needs its address edited in three scripts and its permissions'),
+  note('zip', 610, 345, 300, 'The site’s download', 'A zip: unzip, then Load unpacked in Developer Mode'),
+  note('risk-data', 60, 655, 920, 'On Render, as configured: no disk and no Redis', 'A redeploy loses accounts, keys, logs and history; a restart loses the cache'),
 ], [
   ['app.api', 'store.sqlite', 'reads and writes', 'write', { sides: 'bt', at: [280, 410] }],
   ['app.studio', 'app.api', 'HTTPS /api', 'request', { sides: 'lr', mid: 520, at: [520, 420] }],
@@ -79,8 +83,8 @@ const weights = table(
   [{ w: 300, label: 'Kind of source' }, { w: 140, label: 'Weight' }, { w: 640, label: 'On the scale', bar: 1 }],
   WEIGHTS.map(([k, w], i) => keyed(`r.w${i}`, k, w, '')),
   {
-    y: 190, x: 180, rowH: 66,
-    nodes: [n('svc.aggregator', 180, 20, 300, 90, { sub: 'Sorts each source by address' }), n('svc.analyzer', 640, 20, 300, 90, { sub: 'Gives stance and relevance' }), n('svc.consensus', 1100, 20, 300, 90, { sub: 'Weight × relevance' })],
+    y: 170, x: 180, rowH: 58,
+    nodes: [note('gemini', 40, 560, 660, 'Gemini calls', 'One to split the text, then one per excerpt, one after another. Several keys may be listed: each call takes the next; a failed call is not retried on another'), note('typing', 740, 560, 660, 'How a source gets its kind', 'By its address: government, news, journal, then fact check and Wikipedia; otherwise web. Wikipedia and Fact Check searches set their own kind'), n('svc.aggregator', 180, 20, 300, 90, { sub: 'Sorts each source by address' }), n('svc.analyzer', 640, 20, 300, 90, { sub: 'Gives stance and relevance' }), n('svc.consensus', 1100, 20, 300, 90, { sub: 'Weight × relevance' })],
     edges: [['svc.aggregator', 'svc.analyzer', 'excerpts', 'request', straight], ['svc.analyzer', 'svc.consensus', 'stances', 'request', straight]],
   },
 );
@@ -92,7 +96,7 @@ const score = graph([
   box('cap', 850, 80, 320, 130, 'Cap it', '0.85 + 0.12 × mean weight of the supporting sources'),
   box('cut', 850, 240, 320, 120, 'Multiply by 0.98', 'The last haircut'),
   note('bands', 1240, 190, 190, 'Label', 'Verified from 0.80\nLikely True from 0.60\nUncertain from 0.40\nLikely False from 0.20\nFalse below'),
-  note('conf', 40, 520, 660, 'Confidence, kept apart', 'min(sources ÷ 5, 1) × agreement × 0.95'),
+  note('conf', 40, 520, 660, 'Confidence, kept apart', 'min(sources ÷ 5, 1) × agreement × 0.95\nAgreement: the larger of supporting or contradicting, over both together; 0.5 if all are neutral. It does not change the label'),
   note('none', 850, 520, 420, 'No claim or no evidence', 'Not Verifiable, score 0'),
 ], [
   ['svc.consensus', 'avg', 'starts with', 'flow', { sides: 'bt', at: [250, 170] }],
@@ -175,6 +179,8 @@ const er = graph([
   n('table.users', 20, 460, 300, 190, { sub: 'id · email · password_hash · role · created_at' }),
   n('table.api_keys', 520, 460, 300, 190, { sub: 'id · user_id · key · name · is_active · created_at' }),
   n('table.api_logs', 1020, 460, 300, 220, { sub: 'id · api_key_id · endpoint · request_payload · response_status · score · latency · created_at' }),
+  note('migrate', 20, 335, 620, 'Tables are created at start-up', 'There is no migration step: a new column is not added to an existing table'),
+  note('recheck', 700, 335, 620, 'A stored verdict is never re-checked', 'No scheduled or background job; the same text is checked afresh after the cache hour'),
 ], [
   ['table.claims', 'table.verifications', '1 to many', 'rel', straight],
   ['table.verifications', 'table.evidence', '1 to many', 'rel', straight],
@@ -247,8 +253,9 @@ const signin = seq(
 );
 
 const apikey = graph([
-  box('ep.post.auth.keys', 60, 290, 300, 130, 'No key yet', 'Create key makes a new sk_live_ string'),
+  box('ep.post.auth.keys', 60, 290, 300, 130, 'Not yet created', 'Create key makes a new sk_live_ string'),
   note('usage', 540, 40, 360, 'Usage is a count of its log rows', 'One row per answered request'),
+  note('analytics', 60, 40, 420, 'Studio analytics', 'Total, success rate (Verified or Likely True) and latency come from the last 50 log rows, in the browser'),
   n('table.api_keys', 560, 290, 320, 130, { sub: 'State: active' }),
   box('ep.delete.auth.keys.key_id', 1080, 290, 300, 130, 'Deleted', 'Logs and usage go first, then the key'),
   box('ep.post.auth.keys.key_id.regenerate', 540, 560, 360, 110, 'Regenerate', 'Same row, so usage and logs stay; old string fails'),

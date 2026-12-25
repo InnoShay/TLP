@@ -14,13 +14,13 @@ const domain = graph([
 ]);
 
 const LANES = [['person.reader', 'Reader'], ['app.extension', 'Extension'], ['app.api', 'API'], ['x.gemini', 'Gemini'], ['x.ddg', 'DuckDuckGo']];
-const STEPS = [[0, 'Selects a sentence'], [1, 'Sends it'], [2, 'Finds no cached answer'], [3, 'Splits out claims'], [4, 'Searches all three sources'], [3, 'Judges each excerpt'], [2, 'Scores and saves'], [1, 'Shows the verdict']];
+const STEPS = [[0, 'Selects a sentence'], [1, 'Sends it'], [2, 'Finds no cached answer'], [3, 'Splits out claims'], [4, 'Searches, then two more sources'], [3, 'Judges each excerpt'], [2, 'Scores and saves'], [1, 'Shows the verdict']];
 const laneY = (i) => 20 + i * 146;
 const stepX = (i) => 290 + i * 142;
 const swimlane = graph(
   [
     ...LANES.map(([id], i) => (i === 0 ? n(id, 80, laneY(i) + 6, 100, 130, { sub: '' }) : n(id, 20, laneY(i) + 30, 230, 86, { sub: '' }))),
-    ...STEPS.map(([lane, name], i) => note(`step${i}`, stepX(i), laneY(lane) + 34, 128, 58, `${i + 1} · ${name}`)),
+    ...STEPS.map(([lane, name], i) => note(`step${i}`, stepX(i), laneY(lane) + 24, 128, 80, `${i + 1} · ${name}`)),
   ],
   STEPS.slice(1).map(([lane], i) => [`step${i}`, `step${i + 1}`, '', 'flow', { sides: lane > STEPS[i][0] ? 'rt' : 'rb' }]),
   { zones: LANES.map((_, i) => ({ x: 0, y: laneY(i), w: 1430, h: 146 })) },

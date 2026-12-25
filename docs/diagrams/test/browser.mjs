@@ -138,6 +138,37 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
   low.forEach((f) => fails.push(`${theme}: ${f}`));
   await page.close();
 }
+// Behaviour of the modes: each of these was once broken.
+{
+  const page = await open(SIZES[1], 'obsidian');
+  const expect = (ok, what) => { if (!ok) fails.push(`behaviour: ${what}`); };
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  await visit(page, '/timelapse');
+  await page.waitForTimeout(9000);
+  expect((await page.textContent('.mode > header p')).startsWith('By 7 to 8 May'), 'time-lapse does not reach its last frame');
+  await visit(page, '/exploded');
+  await page.hover('.node[data-el="app.api"]');
+  expect(await page.locator('.riser.near').count() > 0, 'exploded view hover lights no route');
+  expect(await page.locator('.riser[data-to="store.browser"]').count() > 0, 'browser storage has no route');
+  await visit(page, '/plate/containers');
+  const box = await page.locator('.node[data-el="x.wikipedia"] .shape').boundingBox();
+  await page.mouse.click(box.x + 6, box.y + 6);
+  await page.waitForTimeout(200);
+  expect((await page.url()).includes('sel=x.wikipedia'), 'an outside service cannot be clicked');
+  await visit(page, '/plate/containers');
+  await page.focus('[data-lens]');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('t');
+  expect((await page.url()).includes('/plate/containers') && (await page.getAttribute('html', 'data-theme')) === 'obsidian', 'keys in the lens menu act on the page');
+  await visit(page, '/trace/verify/0');
+  await page.focus('a.chip[href="#/trace/key"]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.activeElement.getAttribute('href') === '#/trace/key'), 'focus is lost after choosing a chip');
+  await page.close();
+}
 await browser.close();
 const unique = [...new Set(fails)];
 const grouped = new Map();

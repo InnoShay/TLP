@@ -8,11 +8,11 @@ const LENSES = [
   ['status', 'Status', 'Lit: built only in part, planned or proposed.', (e) => e.status !== 'built'],
   ['data', 'Data sensitivity', 'Lit: applications, stores, tables and outside services that hold or receive the words or the account. Parts inside an application are not marked.', among('app.extension', 'app.api', 'app.studio', 'store.sqlite', 'store.cache', 'store.cloudant', 'store.browser', 'studio.session', 'x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'x.nlu', 'x.stt', 'x.tts', 'x.appid', 'table.claims', 'table.verifications', 'table.users', 'table.api_keys', 'table.api_logs')],
   ['trust', 'Trust boundary', 'Lit: outside the product. Whatever reaches it has left the system.', (e) => e.kind === 'external' || e.id === 'store.cloudant'],
-  ['tests', 'Test coverage', 'No application has automated tests, nor do the parts inside them. Only the applications are lit.', kindIs('container')],
+  ['tests', 'Test coverage', D.meta.testsNote, kindIs('container')],
   ['failure', 'Failure impact', 'Lit: has a known behaviour when it fails.', (e) => !!e.onFailure],
   ['cost', 'Metered services', 'Lit: a hosted service that can be billed. Plans and bills are not known.', among('x.gemini', 'x.appid', 'x.stt', 'x.tts', 'x.nlu', 'store.cloudant', 'host.render', 'host.vercel')],
   ['owner', 'Who runs it', 'Lit: outside services and hosting run by other companies.', (e) => e.kind === 'external' || e.id === 'store.cloudant' || e.id.startsWith('host.')],
-];
+].filter((l) => l[2]);
 
 window.applyLens = (svg) => {
   const lens = LENSES.find((l) => l[0] === state.lens);
@@ -83,7 +83,11 @@ function setLeave() { leave = () => { stops.splice(0).forEach((f) => f()); }; }
 const after = (ms, f) => { const t = setTimeout(f, ms); stops.push(() => clearTimeout(t)); };
 window.pages = {};
 function page(name, label, group, draw) {
-  window.pages[name] = (r) => { stops.splice(0).forEach((f) => f()); setLeave(); crumbs([[group, '#/index'], [label]]); draw(r); };
+  window.pages[name] = (r) => {
+    const had = document.activeElement?.getAttribute?.('href');
+    stops.splice(0).forEach((f) => f()); setLeave(); crumbs([[group, '#/index'], [label]]); draw(r);
+    if (had) $(`a[href="${had}"]`, main)?.focus();
+  };
   return [name, label, group];
 }
 
@@ -97,6 +101,7 @@ function impact(r) {
   const host = stagePage('Pull the plug', 'Take one part offline and see what still works.', UNPLUG.map((id) => `<a class="chip" href="#/impact/${id}" ${id === off ? 'aria-current="true"' : ''}>${esc(E.get(id).name)}</a>`).join(''));
   host.innerHTML = '<div class="split"><div class="left"></div><aside class="side"></aside></div>';
   const svg = renderPlate($('.left', host), view);
+  wireNodes(svg);
   const cut = $$('.edge', svg).filter((x) => x.dataset.from === off || x.dataset.to === off);
   $(`.node[data-el="${off}"]`, svg)?.classList.add('down');
   cut.forEach((x) => x.classList.add('cut'));
@@ -112,8 +117,8 @@ function impact(r) {
 /* ---------- trace: one action, hop by hop ---------- */
 const TRACES = [
   ['verify', 'Verify a sentence', [['person.reader', 'A sentence is selected and Verify is chosen'], ['app.extension', 'The extension captures it'], ['app.api', 'It reaches the API'], ['svc.cache', 'The cache is asked'], ['svc.extractor', 'Claims are split out'], ['svc.aggregator', 'Sources are searched'], ['svc.analyzer', 'Each excerpt is judged'], ['svc.consensus', 'Stances are weighed'], ['store.sqlite', 'The verdict is saved'], ['ext.result', 'The score appears']]],
-  ['signin', 'Sign in to Studio', [['studio.auth', 'The developer chooses IBM sign-in'], ['api.router.auth', 'The API redirects'], ['x.appid', 'App ID proves who they are'], ['table.users', 'The person is saved'], ['studio.session', 'Studio keeps the token']]],
-  ['key', 'Create an API key', [['studio.apikeys', 'The developer asks for a key'], ['ep.post.auth.keys', 'The route makes one'], ['table.api_keys', 'It is stored']]],
+  ['signin', 'Sign in to Studio', [['studio.auth', 'The developer chooses IBM sign-in', 'signin'], ['api.router.auth', 'The API redirects', 'signin', 'ep.get.auth.appid.login'], ['x.appid', 'App ID proves who they are', 'signin'], ['table.users', 'The person is saved', 'signin'], ['studio.session', 'Studio keeps the token']]],
+  ['key', 'Create an API key', [['studio.apikeys', 'The developer asks for a key'], ['table.api_keys', 'The route makes one', 'apikey', 'ep.post.auth.keys'], ['table.api_keys', 'It is stored', 'er']]],
 ];
 function plateWith(id) {
   const order = ['heartbeat', 'backend', 'containers', 'journey', 'signin', 'apikey', 'screens', 'er', ...PLATES];
@@ -124,19 +129,22 @@ function trace(r) {
   const t = TRACES.find((x) => x[0] === r.id) || TRACES[0];
   const hops = t[2].filter(([id]) => E.has(id));
   const at = Math.max(0, Math.min(hops.length - 1, r.step || 0));
-  const [id, what] = hops[at], e = E.get(id), view = plateWith(id);
+  const [id, what, on, from] = hops[at], e = E.get(from || id), view = on || plateWith(id);
   const host = stagePage(`Trace: ${t[1]}`, `Hop ${at + 1} of ${hops.length}: ${what}.`, TRACES.map((x) => `<a class="chip" href="#/trace/${x[0]}" ${x === t ? 'aria-current="true"' : ''}>${x[1]}</a>`).join(''));
   host.innerHTML = `<div class="split"><div class="left"></div><aside class="side"><ol>${hops.map(([hid, w], i) => `<li><a href="#/trace/${t[0]}/${i}" ${i === at ? 'aria-current="step"' : ''}>${i + 1}. ${esc(w)}</a></li>`).join('')}</ol>
     ${!state.plain && e.evidence ? `<div class="caps">In the files</div>${e.evidence.map((v) => `<code>${esc(v.file)} · ${esc(v.symbol)}</code>`).join('')}` : ''}</aside></div>`;
   if (view) {
     const svg = renderPlate($('.left', host), view);
+    wireNodes(svg);
     svg.classList.add('dim');
     $$(`.node[data-el="${id}"]`, svg).forEach((n) => n.classList.add('on'));
     const edges = $$('.edge', svg).filter((x) => x.dataset.to === id);
     edges.forEach((x) => x.classList.add('on'));
     stops.push(play(svg, edges.slice(0, 1)));
   }
-  const key = (ev) => { const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (d) location.replace(`#/trace/${t[0]}/${Math.max(0, Math.min(hops.length - 1, at + d))}`); };
+  const key = (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey || $('dialog[open]') || ['INPUT', 'SELECT'].includes(ev.target.tagName) || (ev.key === ' ' && ev.target.closest('a,button'))) return;
+    const d = ev.key === 'ArrowRight' || ev.key === ' ' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (d) ev.preventDefault(); if (d) location.replace(`#/trace/${t[0]}/${Math.max(0, Math.min(hops.length - 1, at + d))}`); };
   addEventListener('keydown', key); stops.push(() => removeEventListener('keydown', key));
 }
 
@@ -153,8 +161,9 @@ function consensus(list) {
 }
 const labelFor = (v) => (v >= 0.8 ? 'Verified' : v >= 0.6 ? 'Likely True' : v >= 0.4 ? 'Uncertain' : v >= 0.2 ? 'Likely False' : 'False');
 const STANCE = { 1: 'supports', 0.5: 'neutral', 0: 'contradicts' };
-function weigh(r) {
-  const rows = SOURCES.map((s) => [...s]);
+const chosen = SOURCES.map((s) => [...s]);
+function weigh() {
+  const rows = chosen;
   let landed = state.motion ? 0 : rows.length;
   const host = stagePage('The weighing', 'Example sources, scored by the product’s own formula. Choose a stance to change it.', '<button class="tool" data-again>Replay</button>');
   host.innerHTML = '<div class="weigh"><ul></ul><div class="rulebox"></div></div>';
@@ -199,6 +208,7 @@ function ride() {
     svg.classList.add('dim');
     nodes.forEach((n, k) => n.classList.toggle('on', k <= i));
     edges.forEach((x, k) => x.classList.toggle('on', k < i));
+    $('.mode > header p', main).textContent = i < nodes.length ? nodes[i].getAttribute('aria-label') : 'One verification, followed from the sentence to the verdict.';
     stop(); stop = i ? play(svg, [edges[i - 1]]) : () => {};
     const from = svg.getAttribute('viewBox').split(' ').map(Number), to = i < nodes.length ? view(i) : [0, 0, W, H];
     if (!state.motion) svg.setAttribute('viewBox', to.join(' '));
@@ -217,6 +227,7 @@ function assembly() {
   const run = () => {
     stops.splice(0).forEach((f) => f());
     const svg = renderPlate(host, 'containers');
+    wireNodes(svg);
     if (!state.motion) return;
     const nodes = $$('.node', svg), edges = $$('.edge', svg);
     [...nodes, ...edges].forEach((n) => { n.classList.remove('enter'); n.classList.add('unbuilt'); });
@@ -227,15 +238,22 @@ function assembly() {
 }
 const BURSTS = [['14 March 2026', ['person.reader', 'app.extension', 'app.api', 'x.gemini', 'x.ddg', 'x.wikipedia', 'x.factcheck', 'store.sqlite', 'store.cache']], ['2 April', ['app.studio', 'person.developer']], ['1 May', ['app.site']], ['7 to 8 May', ['x.appid', 'x.stt', 'x.tts', 'x.nlu', 'store.cloudant']]];
 function timelapse(r) {
-  const at = Math.max(0, Math.min(BURSTS.length - 1, r.id ? Number(r.id) : 0));
-  const have = new Set(BURSTS.slice(0, at + 1).flatMap((b) => b[1]));
-  const host = stagePage('Time-lapse', `By ${BURSTS[at][0]}. Dates from the git history; which part arrived when is read from it at the level of whole parts. Route labels show today’s system.`, BURSTS.map((b, i) => `<a class="chip" href="#/timelapse/${i}" ${i === at ? 'aria-current="true"' : ''}>${b[0]}</a>`).join(''));
-  const svg = renderPlate(host, 'containers');
-  const known = new Set(BURSTS.flatMap((b) => b[1]));
-  const gone = new Set();
-  $$('.node', svg).forEach((n) => { if (known.has(n.dataset.el) && !have.has(n.dataset.el)) { n.classList.add('unbuilt'); gone.add(n.dataset.node); } });
-  $$('.edge', svg).forEach((x) => { if (gone.has(x.dataset.from) || gone.has(x.dataset.to)) x.classList.add('unbuilt'); });
-  if (state.motion && !r.id) BURSTS.slice(1).forEach((_, i) => after(2600 * (i + 1), () => location.replace(`#/timelapse/${i + 1}`)));
+  const first = Math.max(0, Math.min(BURSTS.length - 1, r.id ? Number(r.id) : 0));
+  const host = stagePage('Time-lapse', '', BURSTS.map((b, i) => `<a class="chip" href="#/timelapse/${i}">${b[0]}</a>`).join(''));
+  let stop = () => {};
+  const draw = (at) => {
+    const have = new Set(BURSTS.slice(0, at + 1).flatMap((b) => b[1]));
+    $('.mode > header p', main).textContent = `By ${BURSTS[at][0]}. Dates from the git history; which part arrived when is read from it at the level of whole parts. Route labels show today’s system.`;
+    $$('.mode .chip', main).forEach((c, i) => (i === at ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    const svg = renderPlate(host, 'containers');
+    wireNodes(svg);
+    const known = new Set(BURSTS.flatMap((b) => b[1]));
+    const gone = new Set();
+    $$('.node', svg).forEach((n) => { if (known.has(n.dataset.el) && !have.has(n.dataset.el)) { n.classList.add('unbuilt'); gone.add(n.dataset.node); } });
+    $$('.edge', svg).forEach((x) => { if (gone.has(x.dataset.from) || gone.has(x.dataset.to)) x.classList.add('unbuilt'); });
+  };
+  draw(first);
+  if (state.motion && !r.id) BURSTS.slice(1).forEach((_, i) => after(2600 * (i + 1), () => draw(i + 1)));
 }
 
 /* ---------- exploded view: floors in isometric ---------- */
@@ -245,10 +263,10 @@ function exploded() {
   const svg = blank(host, 'Exploded architecture');
   let open = true;
   const pos = new Map(), groups = [];
-  const lines = el('g', {}, svg);
+  const slabs = el('g', {}, svg), lines = el('g', {}, svg);
   FLOORS.forEach(([name, ids], f) => {
-    const g = el('g', { class: 'floor' }, svg);
-    el('path', { d: 'M250 0H1420L1300 112H130Z', class: 'slab' }, g);
+    const under = el('g', { class: 'floor' }, slabs), g = el('g', { class: 'floor' }, svg);
+    el('path', { d: 'M250 0H1420L1300 112H130Z', class: 'slab' }, under);
     name.split(' ').forEach((word, k, all) => text(g, 10, 62 + (k - (all.length - 1) / 2) * 20, word, 'caps'));
     const w = Math.min(230, 1060 / ids.length - 12);
     ids.forEach((id, i) => {
@@ -260,14 +278,14 @@ function exploded() {
       el('rect', { x: x - 4, y: 20, width: w + 8, height: 72, rx: 4, class: 'focus-rule' }, n);
       pos.set(id, { f, x: x + w / 2 });
     });
-    groups.push(g);
+    groups.push([under, g]);
   });
   const place = () => {
     const top = (f) => (open ? 10 + f * 148 : 110 + f * 108);
-    groups.forEach((g, f) => { g.style.transform = `translateY(${top(f)}px)`; });
+    groups.forEach((pair, f) => pair.forEach((g) => { g.style.transform = `translateY(${top(f)}px)`; }));
     lines.replaceChildren();
     for (const r of D.model.relationships) {
-      const at = (id) => (pos.has(id) ? id : E.get(id)?.parent); // a part's link belongs to its application
+      const at = (id) => (pos.has(id) ? id : id.startsWith('ext.') ? 'app.extension' : E.get(id)?.parent); // a part's link belongs to its application
       const from = at(r.from), to = at(r.to), a = pos.get(from), b = pos.get(to);
       if (!a || !b || a.f === b.f || $(`[data-from="${from}"][data-to="${to}"]`, lines)) continue;
       const down = b.f > a.f;
@@ -294,7 +312,7 @@ function gallery() {
   const beat = () => after(11000, () => { if (!paused) { i++; show(); } beat(); });
   const out = (ev) => {
     if (ev.type === 'keydown' && ev.key === ' ') { ev.preventDefault(); paused = !paused; return; }
-    ev.stopImmediatePropagation(); ev.preventDefault(); go('/index');
+    ev.stopImmediatePropagation(); ev.preventDefault(); location.replace('#/index');
   };
   show(); beat();
   after(300, () => { addEventListener('keydown', out, true); addEventListener('pointerdown', out, true); });
@@ -351,3 +369,4 @@ const MODES = [
   page('filmstrip', 'Filmstrips', 'Modes', filmstrip),
 ];
 window.indexExtra = () => ['Set pieces', 'Modes'].map((g) => `<section><div class="caps">${g}</div><ol>${MODES.filter((m) => m[2] === g).map((m) => `<li><a href="#/${m[0]}"><span class="n">▷</span><span>${esc(m[1])}</span></a></li>`).join('')}</ol></section>`).join('');
+window.modeLinks = MODES.map(([name, label, group]) => ({ label, kind: group === 'Modes' ? 'mode' : 'set piece', href: `#/${name}` }));

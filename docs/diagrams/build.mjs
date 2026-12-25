@@ -31,7 +31,8 @@ if (fails.length) { console.log(fails.join('\n')); console.log('BUILD FAILED'); 
 
 const verified = json('model/evidence-hashes.json');
 const now = hashes(model);
-const meta = { verified: json('model/verified.json').date, commit: json('model/verified.json').commit, stale: Object.keys(now).filter((f) => now[f] !== verified[f]) };
+const meta = { verified: json('model/verified.json').date, commit: json('model/verified.json').commit, stale: Object.keys(now).filter((f) => now[f] !== verified[f]),
+  testsNote: 'No application has automated tests, nor do the parts inside them. Only the applications are lit.' };
 const stories = allStories.filter((s) => s.chapters.every((c) => c.steps.every((step) => plates[step.view])));
 
 const FONTS = [['Cormorant Garamond', 'cormorant-garamond', [500, 600]], ['Hanken Grotesk', 'hanken-grotesk', [400, 500, 600]], ['IBM Plex Mono', 'ibm-plex-mono', [400]]];
@@ -45,11 +46,25 @@ function html(data) {
   return shell.replace('/*fonts*/', () => fonts).replace('/*css*/', () => css).replace('/*data*/', () => `window.ATLAS=${payload};`).replace('/*js*/', () => `'use strict';\n${js}`);
 }
 
+// Outsiders get no open risks and no internal names: these plates and words are left out.
+const PRIVATE_VIEWS = ['claims', 'quality', 'environments'];
+const PLAIN = [
+  ['get_optional_api_key', 'check the key'], ['cache.get', 'look in the cache'], ['extract_claims', 'split claims'], ['search_all_sources', 'search sources'],
+  ['analyze_evidence', 'judge excerpts'], ['calculate_consensus', 'weigh stances'], ['save_verification_to_cloudant', 'copy the result'], ['verify_claim', 'the verify handler'],
+  ['credify_verifications', 'Cloudant copy'], ['The claim, no key', 'The claim'], ['. The popup badge says Uncertain', ''], [' A Not Verifiable answer is labelled Uncertain.', ''],
+  ['; no client calls it', ''], [', which no client calls', ''], ['ADMIN_EMAILS', 'a configured list'], ['if REDIS_URL is set', 'if configured'],
+];
+const BANNED = new RegExp([...PLAIN.map(([from]) => from.replace(/[.]/g, '\\.')), 'automated test', 'promises', 'no key', '_SECRET', '_API_KEY', '_APIKEY', 'ADMIN_EMAILS', 'DATABASE_URL', 'REDIS_URL'].join('|'), 'i');
+
 function shareable(data) {
   const clean = ({ evidence, inventory, risk, ...rest }) => rest;
   const bare = ({ file, ...rest }) => rest; // step file paths stay out of the shareable edition
-  data = { ...data, stories: data.stories.map((s) => ({ ...s, chapters: s.chapters.map((c) => ({ ...c, steps: c.steps.map(bare) })) })) };
-  return { ...data, model: { elements: data.model.elements.map(clean), relationships: data.model.relationships.map(clean) }, meta: { verified: data.meta.verified, commit: '', stale: [] } };
+  const open = (step) => !PRIVATE_VIEWS.includes(step.view) && !/automated test|promises/i.test(step.caption);
+  data = { ...data, views: data.views.filter((v) => !PRIVATE_VIEWS.includes(v.id)), plates: Object.fromEntries(Object.entries(data.plates).filter(([id]) => !PRIVATE_VIEWS.includes(id))),
+    stories: data.stories.map((s) => ({ ...s, chapters: s.chapters.map((c) => ({ ...c, steps: c.steps.filter(open).map(bare) })).filter((c) => c.steps.length) })) };
+  const out = { ...data, model: { elements: data.model.elements.map(clean), relationships: data.model.relationships.map(clean) }, meta: { verified: data.meta.verified, commit: '', stale: [] } };
+  out.plates = Object.fromEntries(Object.entries(out.plates).map(([id, p]) => [id, p.nodes ? { ...p, nodes: p.nodes.filter((n) => !n.id.startsWith('risk-')) } : p]));
+  return JSON.parse(PLAIN.reduce((text, [from, to]) => text.split(from).join(to), JSON.stringify(out)));
 }
 
 const data = { model: { elements: model.elements, relationships: model.relationships }, views, stories, plates, map, meta };
@@ -72,6 +87,8 @@ if (overlay) {
   const files = [...new Set(model.elements.flatMap((e) => e.evidence.map((v) => v.file)))];
   const body = share.replace(/url\(data:[^)]*\)/g, '');
   const leaked = [...files.filter((f) => body.includes(f)), ...(body.match(/\b(backend|extension|platform|landing)\/[\w./*-]+\.\w+/g) ?? []), ...(body.match(/\b[a-z_][\w*-]*\.(py|tsx?|ya?ml|json|css)\b/g) ?? [])];
+  const word = JSON.stringify(shareable(data)).match(BANNED);
+  if (word) { console.log(`shareable edition still says: ${word[0]}`); process.exit(1); }
   if (leaked.length) { console.log(`shareable edition names files: ${leaked.join(', ')}`); process.exit(1); }
   if (stale.length) { console.log(`STALE: ${stale.join(', ')}. Run the build.`); process.exit(1); }
   console.log(`BUILD OK: ${Object.keys(plates).length} plates laid out, ${stories.length} stories, ${Math.round(outputs['index.html'].length / 1024)} kB`);
