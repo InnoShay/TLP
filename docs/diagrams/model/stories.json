@@ -627,6 +627,11 @@
         "edge": "ext.background->ext.content",
         "label": "showLoading",
         "type": "event"
+       },
+       {
+        "edge": "ext.background->api.router.verify",
+        "label": "POST /api/verify",
+        "type": "request"
        }
       ]
      },
@@ -634,21 +639,49 @@
       "view": "heartbeat",
       "focus": [
        "api.router.verify",
-       "svc.extractor"
+       "svc.cache",
+       "svc.extractor",
+       "x.gemini"
       ],
       "caption": "The router checks the cache, then asks for claims.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.cache",
+        "label": "cache.get",
+        "type": "request"
+       },
+       {
+        "edge": "api.router.verify->svc.extractor",
+        "label": "extract_claims",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "heartbeat",
       "focus": [
        "svc.aggregator",
-       "svc.analyzer"
+       "svc.analyzer",
+       "x.gemini",
+       "x.ddg",
+       "x.wikipedia",
+       "x.factcheck"
       ],
       "caption": "Sources arrive together; each is judged one after another.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.aggregator",
+        "label": "search_all_sources",
+        "type": "request"
+       },
+       {
+        "edge": "api.router.verify->svc.analyzer",
+        "label": "analyze_evidence",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "heartbeat",
@@ -657,7 +690,13 @@
       ],
       "caption": "The stances settle into one score and a label.",
       "notes": "",
-      "packets": []
+      "packets": [
+       {
+        "edge": "api.router.verify->svc.consensus",
+        "label": "calculate_consensus",
+        "type": "request"
+       }
+      ]
      },
      {
       "view": "wireframes",

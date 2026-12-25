@@ -1,4 +1,5 @@
 // Validates the model against the code. Exit 1 on any failure.
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,10 +56,16 @@ export function hashes(model) {
   return Object.fromEntries(files.map((f) => [f, createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex').slice(0, 16)]));
 }
 
+if (process.argv[1]?.endsWith('check.mjs')) main();
+
+function main() {
 const data = { model: load('model/model.json'), views: load('model/views.json'), stories: load('model/stories.json') };
 const fails = check(data);
 if (process.argv.includes('--verify-evidence') && !fails.length) {
   writeFileSync(join(dir, 'model/evidence-hashes.json'), JSON.stringify(hashes(data.model), null, 1) + '\n');
+  const commit = execSync('git rev-parse --short origin/main', { cwd: ROOT }).toString().trim();
+  writeFileSync(join(dir, 'model/verified.json'), JSON.stringify({ date: new Date().toISOString().slice(0, 10), commit }) + '\n');
 }
 if (fails.length) { console.log(fails.join('\n')); console.log(`CHECK FAILED (${fails.length})`); process.exit(1); }
 console.log(`CHECK PASSED: ${data.model.elements.length} elements, ${data.model.relationships.length} routes, ${data.views.length} plates, ${data.stories.length} stories, ${inventory().length} inventory items`);
+}
