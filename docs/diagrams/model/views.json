@@ -53,10 +53,13 @@
    "studio.docs",
    "studio.settings",
    "ext.popup",
+   "ext.details",
    "ext.loading",
    "ext.result",
    "ext.sidebar",
-   "ext.error"
+   "ext.error",
+   "studio.session",
+   "role.admin"
   ]
  },
  {
@@ -68,6 +71,7 @@
   "priority": "supporting",
   "members": [
    "ext.popup",
+   "ext.details",
    "ext.loading",
    "ext.result",
    "ext.sidebar",
@@ -143,7 +147,7 @@
   "id": "deployment",
   "group": "High-level design",
   "form": "graph",
-  "title": "A push to the repository is the only path to production",
+  "title": "The API runs on Render; the site runs on Vercel",
   "question": "Where does it run?",
   "priority": "essential",
   "members": [
@@ -355,7 +359,7 @@
   "id": "dataflow",
   "group": "Data",
   "form": "dataflow",
-  "title": "The selected sentence travels to five outside parties",
+  "title": "The selected sentence reaches four search and model services",
   "question": "Where does data go?",
   "priority": "essential",
   "members": [
@@ -369,15 +373,14 @@
    "x.gemini",
    "x.ddg",
    "x.wikipedia",
-   "x.factcheck",
-   "x.nlu"
+   "x.factcheck"
   ]
  },
  {
   "id": "lifecycle",
   "group": "Data",
   "form": "timeline",
-  "title": "Cached answers expire in an hour; stored records stay",
+  "title": "Cached answers expire in an hour",
   "question": "How long is data kept?",
   "priority": "supporting",
   "members": [
@@ -449,7 +452,7 @@
   "id": "release",
   "group": "Operations",
   "form": "graph",
-  "title": "Merging to main redeploys; nothing tests first",
+  "title": "A merge to main redeploys the site; no tests run first",
   "question": "How does code ship?",
   "priority": "essential",
   "members": [
@@ -492,7 +495,7 @@
   "id": "history",
   "group": "Quality and team",
   "form": "timeline",
-  "title": "The product was built in three bursts",
+  "title": "The product was built in four bursts",
   "question": "How did it grow?",
   "priority": "supporting",
   "members": [

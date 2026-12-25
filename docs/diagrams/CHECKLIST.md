@@ -35,7 +35,8 @@ E = essential, S = supporting. "Private" plates are built into the internal buil
 | Line | Decision | Plate |
 |---|---|---|
 | Verify, popup, playground, sign-in sequences | E | heartbeat, popup, playground, signin |
-| Token refresh, upload, payment, account deletion | Skip: none exists | |
+| Upload | E: audio upload for speech to text | playground |
+| Token refresh, payment, account deletion | Skip: none exists | |
 | Swimlane | S | swimlane |
 | Jobs, queues, events, notifications | Skip: none exists | |
 | Errors, retries, timeouts, concurrency | E: there are no retries, and the plate says so | failures |
@@ -85,4 +86,5 @@ E = essential, S = supporting. "Private" plates are built into the internal buil
 |---|---|---|
 | AI calls and guardrails | E | heartbeat, failures |
 | Retrieval | E | weights |
-| Analytics, billing, admin tools, flags, offline, hardware, tenancy | Skip: none in code | |
+| Admin role and per-user keys and logs | S | screens, signin |
+| Product analytics, billing, flags, offline, hardware | Skip: none in code | |

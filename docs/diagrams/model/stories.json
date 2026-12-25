@@ -283,7 +283,7 @@
        "store.cache",
        "store.sqlite"
       ],
-      "caption": "The cache forgets after an hour. The database keeps its records.",
+      "caption": "The cache forgets an answer after an hour.",
       "notes": "",
       "packets": []
      }
@@ -299,8 +299,8 @@
       "focus": [
        "svc.analyzer"
       ],
-      "caption": "If Gemini fails, shared words decide the stance. The score still looks confident.",
-      "notes": "Verified in a stubbed run: a label of Verified from word overlap alone.",
+      "caption": "If Gemini fails, shared words decide the stance.",
+      "notes": "The fallback is in evidence_analyzer.py.",
       "packets": []
      },
      {
@@ -346,7 +346,7 @@
    {
     "title": "Shipping",
     "question": "How does a change reach readers?",
-    "answer": "A merge to main redeploys; no tests stand between.",
+    "answer": "A merge to main redeploys the site; no tests stand between.",
     "steps": [
      {
       "view": "deployment",

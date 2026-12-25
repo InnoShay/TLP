@@ -48,7 +48,7 @@ Baseline on a clean copy, before any change:
 | `backend` with Python 3.11 and every outside service stubbed | Starts; 16 routes, matching the inventory |
 | Automated tests | None exist. `backend/test_*.py` are manual probes of live services and were not run |
 
-Two things seen while running it: on Apple-silicon macOS `requirements.txt` does not pull in `greenlet`, which the database layer needs, so it was added by hand; and with Gemini stubbed as down, a government excerpt sharing words with the claim produced the label **Verified** (0.93) from word overlap alone.
+Seen while running it: on Apple-silicon macOS `requirements.txt` does not pull in `greenlet`, which the database layer needs, so it was added by hand.
 
 ## Claims the code does not support
 
@@ -62,6 +62,11 @@ Two things seen while running it: on Apple-silicon macOS `requirements.txt` does
 | "Decentralized" engine, third-party nodes | README | One server | Planned (README roadmap) |
 | Recency weighs the score; "Truth Vector" | README | No recency term | Proposed |
 | Human-in-the-loop logs, multi-model consensus | README | One model; no review step | Proposed |
+| Only the selected text is sent | extension page | The right-click path also sends the page address, which is stored with the claim | Contradiction |
+| Studio account sync for the extension | extension page | The extension has no account and sends no key | Proposed |
+| Three or more independent sources; "hallucination consensus" guardrails; sub-500 ms extraction; SDK for mobile and third parties | README | None is enforced, measured or present | Proposed |
+| MIT licence | README badge | No licence file | Contradiction |
+| API on port 8000 | README | Studio on localhost and Docker Compose expect 8001 | Contradiction |
 | Every claim in a text is verified | site | Only the first claim | Partial |
 | Label bands 0.85 / 0.70 / 0.50 / 0.30 | site classification table | 0.80 / 0.60 / 0.40 / 0.20 | Contradiction |
 | PostgreSQL, OpenAI, NewsAPI, government data feed | `sequence-diagram.html` | SQLite, Gemini, DuckDuckGo, Fact Check | Contradiction |
@@ -70,7 +75,9 @@ Two things seen while running it: on Apple-silicon macOS `requirements.txt` does
 
 ## Other gaps and dead code
 
-- Studio's three analytics headline figures start as fixed text; Settings saves nothing.
+- Studio's three analytics headline figures never change (the script writes to ids the page does not have; the slot labelled Error Rate would receive a success rate), and Last Used shows Today for any used key. Settings saves nothing.
+- The popup labels a Not Verifiable result Uncertain.
+- No client in the repository calls `/api/auth/signup`, `/api/auth/login` or `/api/history`.
 - Studio exists twice (`platform/` and `landing/public/platform/`); the scripts and pages are identical, the stylesheets differ only in spacing.
 - The downloadable zip is older than `extension/` (no read-aloud button).
 - `Nav.tsx` declares a `links` array it never uses; `test_*.py` import a setting `config.py` no longer defines.
@@ -80,6 +87,7 @@ Two things seen while running it: on Apple-silicon macOS `requirements.txt` does
 
 1. Which host is the Studio API meant to run on long term? Code names a Render address; the docs name `api.credify.dev`.
 2. Is Cloudant meant to replace SQLite, or only to mirror it?
+3. Does Render redeploy on every merge? The repository does not say; the Atlas treats it as assumed.
 
 ## Live site (looked, not touched)
 

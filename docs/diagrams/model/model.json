@@ -83,8 +83,8 @@
    "id": "ext.popup",
    "kind": "screen",
    "name": "Extension popup",
-   "does": "Paste or prefill a claim, verify it, see score and top three sources.",
-   "status": "built",
+   "does": "Paste or prefill a claim and verify it. A Not Verifiable answer is labelled Uncertain.",
+   "status": "partial",
    "evidence": [
     {
      "file": "extension/popup.js",
@@ -93,6 +93,19 @@
    ],
    "inventory": [
     "screen:extension:popup"
+   ]
+  },
+  {
+   "id": "ext.details",
+   "kind": "screen",
+   "name": "Popup details panel",
+   "does": "Every source for the last popup result.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/popup.js",
+     "symbol": "sidebarContent"
+    }
    ]
   },
   {
@@ -353,7 +366,7 @@
    "id": "studio.analytics",
    "kind": "screen",
    "name": "Analytics",
-   "does": "Per-key usage is real; the three headline figures start as fixed text.",
+   "does": "Per-key usage counts are real; the three headline figures and Last Used are not measured.",
    "status": "partial",
    "evidence": [
     {
@@ -399,6 +412,36 @@
    ],
    "inventory": [
     "screen:studio:settings"
+   ]
+  },
+  {
+   "id": "studio.session",
+   "kind": "store",
+   "name": "Studio local storage",
+   "does": "The signed-in token, email and role.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "credify_token"
+    }
+   ]
+  },
+  {
+   "id": "role.admin",
+   "kind": "component",
+   "name": "Admin role",
+   "does": "Set from App ID roles or ADMIN_EMAILS; Studio reserves Analytics and Settings for it.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "ADMIN_EMAILS"
+    },
+    {
+     "file": "platform/app.js",
+     "symbol": "Admin access required"
+    }
    ]
   },
   {
@@ -1294,8 +1337,8 @@
    "id": "app.studio->app.api",
    "from": "app.studio",
    "to": "app.api",
-   "carries": "verify, keys, logs, speech",
-   "protocol": "HTTPS, bearer token",
+   "carries": "sign-in, verify, keys, logs, speech, language",
+   "protocol": "HTTPS",
    "mode": "sync",
    "type": "request",
    "status": "built",
@@ -1303,6 +1346,70 @@
     {
      "file": "platform/app.js",
      "symbol": "API_BASE"
+    }
+   ]
+  },
+  {
+   "id": "app.api->app.studio",
+   "from": "app.api",
+   "to": "app.studio",
+   "carries": "redirect after sign-in",
+   "protocol": "HTTPS redirect",
+   "mode": "sync",
+   "type": "response",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "backend/routers/auth.py",
+     "symbol": "RedirectResponse(url=f\"{frontend_url}"
+    }
+   ]
+  },
+  {
+   "id": "app.studio->studio.session",
+   "from": "app.studio",
+   "to": "studio.session",
+   "carries": "token, email, role",
+   "protocol": "localStorage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "platform/app.js",
+     "symbol": "localStorage.setItem"
+    }
+   ]
+  },
+  {
+   "id": "ext.popup->store.browser",
+   "from": "ext.popup",
+   "to": "store.browser",
+   "carries": "last selection and result",
+   "protocol": "chrome.storage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/popup.js",
+     "symbol": "chrome.storage.local"
+    }
+   ]
+  },
+  {
+   "id": "ext.background->store.browser",
+   "from": "ext.background",
+   "to": "store.browser",
+   "carries": "last result",
+   "protocol": "chrome.storage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "extension/background.js",
+     "symbol": "chrome.storage.local.set"
     }
    ]
   },
