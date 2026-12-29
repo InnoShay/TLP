@@ -22,7 +22,7 @@ function showStory(r) {
     const root = $('#story');
     root.onpointerdown = (ev) => { x0 = ev.clientX; };
     root.onpointerup = (ev) => { if (x0 != null && Math.abs(ev.clientX - x0) > 60) storyDo(ev.clientX < x0 ? 'next' : 'prev'); x0 = null; };
-    leave = () => { clearTimeout(auto); auto = 0; clearInterval(clock); $('#sheet')?.remove(); $('#speaker')?.remove(); speaker = false; story = null; };
+    leave = () => { clearTimeout(auto); auto = 0; $('#sheet')?.remove(); hush(); speaker = false; story = null; };
   }
   paint(Math.max(0, Math.min(story.list.length - 1, r.step)));
 }
@@ -69,13 +69,26 @@ function schedule() {
   const words = frameText(story.list[story.i]).split(' ').length;
   auto = setTimeout(() => { if (story.i + 1 < story.list.length) stepTo(story.i + 1); else auto = 0; }, 3200 + words * 260);
 }
+/* Speaker notes open in their own window, to keep them off the presented screen; over the page if pop-ups are blocked. */
+let desk = null;
+const deskOpen = () => desk && !desk.closed;
+function hush() { if (deskOpen()) desk.close(); desk = null; $('#speaker')?.remove(); clearInterval(clock); }
 function notes() {
-  let box = $('#speaker');
-  if (!box) { box = document.body.appendChild(h('<aside id="speaker"><div class="caps">Speaker notes · <span id="timer"></span></div><p id="note"></p><div class="caps">Next</div><p id="next"></p></aside>')); }
+  const markup = '<aside id="speaker"><div class="caps">Speaker notes · <span id="timer"></span></div><p id="note"></p><div class="caps">Next</div><p id="next"></p></aside>';
+  if (!deskOpen() && !$('#speaker')) {
+    desk = window.open('', 'atlas-speaker', 'width=520,height=640');
+    if (desk) {
+      desk.document.title = 'Speaker notes';
+      desk.document.body.innerHTML = markup;
+      desk.document.body.style.cssText = 'margin:0;padding:24px;font:18px/1.5 system-ui,sans-serif;background:#0C0B0A;color:#F1EBDF';
+      desk.document.addEventListener('keydown', (ev) => { if (ev.key.toLowerCase() === 's') { speaker = false; hush(); } else storyKey(ev); });
+    } else document.body.appendChild(h(markup));
+  }
+  const doc = deskOpen() ? desk.document : document, part = (id) => doc.getElementById(id);
   const f = story.list[story.i], n = story.list[story.i + 1];
-  $('#note').textContent = (f.step && f.step.notes) || frameText(f);
-  $('#next').textContent = n ? frameText(n) : 'End of story';
-  const time = () => { const s = Math.floor((Date.now() - started) / 1000); if ($('#timer')) $('#timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  part('note').textContent = (f.step && f.step.notes) || frameText(f);
+  part('next').textContent = n ? frameText(n) : 'End of story';
+  const time = () => { const s = Math.floor((Date.now() - started) / 1000); if (part('timer')) part('timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   time(); clearInterval(clock); clock = setInterval(time, 1000);
 }
 function sheet() {
@@ -93,7 +106,7 @@ function storyDo(what) {
   else if (what === 'down') stepTo(chapterStart(Math.min(story.s.chapters.length - 1, f.ci + 1)));
   else if (what === 'up') stepTo(chapterStart(story.i === chapterStart(f.ci) ? Math.max(0, f.ci - 1) : f.ci));
   else if (what === 'sheet') sheet();
-  else if (what === 'speaker') { speaker = !speaker; if (speaker) notes(); else { $('#speaker')?.remove(); clearInterval(clock); } }
+  else if (what === 'speaker') { speaker = !speaker; if (speaker) notes(); else hush(); }
   else if (what === 'auto') { if (auto) { clearTimeout(auto); auto = 0; } else schedule(); }
   else if (what === 'replay') { story.view = null; paint(story.i); }
   else if (what === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }

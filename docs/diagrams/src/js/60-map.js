@@ -112,8 +112,18 @@ function showMap(r) {
   const panBy = (dx, dy) => { const k = cam[2] / size()[0]; cam = [cam[0] - dx * k, cam[1] - dy * k, cam[2]]; apply(); };
 
   let down = null, moved = 0;
-  box.addEventListener('pointerdown', (ev) => { if (ev.target.closest('button,#inset')) return; stopFly(); down = [ev.clientX, ev.clientY, performance.now()]; moved = 0; });
+  const fingers = new Map(); // two fingers pinch to zoom
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  box.addEventListener('pointerdown', (ev) => {
+    if (ev.target.closest('button,#inset')) return; stopFly(); fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (fingers.size > 1) { down = null; moved = 10; return; } down = [ev.clientX, ev.clientY, performance.now()]; moved = 0; });
   box.addEventListener('pointermove', (ev) => {
+    if (fingers.size === 2 && fingers.has(ev.pointerId)) {
+      const before = spread(); fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      const [a, b] = [...fingers.values()], r = box.getBoundingClientRect();
+      zoomAt(before / spread(), (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+      return;
+    }
     if (!down) return;
     const dx = ev.clientX - down[0], dy = ev.clientY - down[1], now = performance.now(), dt = Math.max(1, now - down[2]);
     moved += Math.abs(dx) + Math.abs(dy);
@@ -126,8 +136,9 @@ function showMap(r) {
     down = null; box.classList.remove('drag');
     if (state.motion && fresh && Math.hypot(...vel) > 0.3) fly = tick((dt) => { panBy(vel[0] * dt, vel[1] * dt); const f = Math.exp(-dt / 220); vel = [vel[0] * f, vel[1] * f]; return Math.hypot(...vel) > 0.02; });
   };
-  box.addEventListener('pointerup', release);
-  box.addEventListener('pointercancel', release);
+  const lift = (ev) => { fingers.delete(ev.pointerId); release(); };
+  box.addEventListener('pointerup', lift);
+  box.addEventListener('pointercancel', lift);
   box.addEventListener('wheel', (ev) => { ev.preventDefault(); stopFly(); const b = box.getBoundingClientRect(); zoomAt(Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0016)), ev.clientX - b.left, ev.clientY - b.top); }, { passive: false });
   const choose = (ev) => {
     if (moved > 4) { moved = 0; return; }

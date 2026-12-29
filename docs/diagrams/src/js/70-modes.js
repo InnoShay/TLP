@@ -46,12 +46,28 @@ function download(blob, name) {
   a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+/* The exported image carries the plate's title, question and legend, so it reads on its own. */
+function titled(svg) {
+  const plate = svg.closest('.plate'), top = 100, height = H + 140;
+  const css = getComputedStyle(document.body);
+  const card = el('svg', { xmlns: NS, width: W, height, viewBox: `0 0 ${W} ${height}` });
+  el('rect', { x: 0, y: 0, width: W, height, fill: css.backgroundColor }, card);
+  const line = (x, y, s, size, family, fill) => { el('text', { x, y, style: `font-family:${family};font-size:${size}px;font-weight:500;fill:${fill}` }, card).textContent = s; };
+  line(20, 48, $('header h2', plate).textContent, 36, "'Cormorant Garamond'", css.color);
+  line(20, 80, $('header p', plate).textContent, 17, "'Hanken Grotesk'", css.color);
+  const inner = new DOMParser().parseFromString(standalone(svg), 'image/svg+xml').documentElement;
+  inner.setAttribute('y', top);
+  card.appendChild(card.ownerDocument.importNode(inner, true));
+  const keys = $$('.legend span', plate).map((s) => s.textContent.trim()).filter(Boolean);
+  if (keys.length) line(20, height - 14, `Legend: ${keys.join(' · ')}`, 15, "'Hanken Grotesk'", css.color);
+  return new XMLSerializer().serializeToString(card);
+}
 function exportPlate(svg, id, as) {
-  const xml = standalone(svg);
+  const xml = titled(svg);
   if (as === 'svg') return download(new Blob([xml], { type: 'image/svg+xml' }), `credify-${id}.svg`);
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
+    const c = document.createElement('canvas'); c.width = img.width * 2; c.height = img.height * 2;
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     c.toBlob((b) => download(b, `credify-${id}.png`));
   };
