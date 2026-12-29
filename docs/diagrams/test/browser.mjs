@@ -75,6 +75,21 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
   await shoot('cover');
   const data = await page.evaluate(() => ({ plates: Object.keys(window.ATLAS.plates), stories: window.ATLAS.stories.map((s) => ({ id: s.id, n: s.chapters.reduce((a, c) => a + c.steps.length + 2, 0) })) }));
   for (const p of data.plates) { await visit(page, `/plate/${p}`); await assess(`plate-${p}`, 11); }
+  for (const m of ['weigh', 'ride', 'impact/x.gemini', 'impact/app.api', 'exploded', 'assembly', 'timelapse/3', 'leaves', 'trace/verify/4', 'trace/signin/2', 'trace/key/1', 'handbook', 'filmstrip/pitch', 'outline']) {
+    await visit(page, `/${m}`);
+    const bad = await page.evaluate(() => {
+      const out = [], mode = document.querySelector('.mode');
+      if (!mode) return ['mode did not open'];
+      const stage = mode.querySelector('.mbody svg, .leaves, .outline');
+      if (!stage || stage.getBoundingClientRect().height < 100) out.push('nothing drawn');
+      if (mode.scrollWidth > mode.clientWidth + 2) out.push('scrolls sideways');
+      const side = mode.querySelector('.side'), left = mode.querySelector('.split .left svg');
+      if (side && left && left.getBoundingClientRect().right > side.getBoundingClientRect().left + 1) out.push('plate runs under the side panel');
+      return out;
+    });
+    for (const f of bad) fails.push(`${tag} ${m}: ${f}`);
+    await shoot(`mode-${m.replaceAll('/', '-')}`);
+  }
   await visit(page, '/map'); await assess('map-far', 11);
   for (const depth of ['mid', 'near']) {
     for (let i = 0; i < 9 && (await page.getAttribute('#map', 'data-depth')) !== depth; i++) await page.click('[data-z=in]');
@@ -121,6 +136,37 @@ for (const size of SIZES) for (const theme of ['obsidian', 'ivory']) {
     return ['--rule', '--text', '--muted', '--accent', '--response', '--event', '--write', '--error'].flatMap((f) => ['--canvas', '--surface'].filter((b) => ratio(f, b) < 4.5).map((b) => `${f} on ${b} is ${ratio(f, b).toFixed(2)}`));
   });
   low.forEach((f) => fails.push(`${theme}: ${f}`));
+  await page.close();
+}
+// Behaviour of the modes: each of these was once broken.
+{
+  const page = await open(SIZES[1], 'obsidian');
+  const expect = (ok, what) => { if (!ok) fails.push(`behaviour: ${what}`); };
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  await visit(page, '/timelapse');
+  const arrived = await page.waitForFunction(() => document.querySelector('.mode > header p').textContent.startsWith('By 7 to 8 May'), null, { timeout: 30000, polling: 250 }).then(() => true, () => false);
+  expect(arrived, 'time-lapse does not reach its last frame');
+  await visit(page, '/exploded');
+  await page.hover('.node[data-el="app.api"]');
+  expect(await page.locator('.riser.near').count() > 0, 'exploded view hover lights no route');
+  expect(await page.locator('.riser[data-to="store.browser"]').count() > 0, 'browser storage has no route');
+  await visit(page, '/plate/containers');
+  const box = await page.locator('.node[data-el="x.wikipedia"] .shape').boundingBox();
+  await page.mouse.click(box.x + 6, box.y + 6);
+  await page.waitForTimeout(200);
+  expect((await page.url()).includes('sel=x.wikipedia'), 'an outside service cannot be clicked');
+  await visit(page, '/plate/containers');
+  await page.focus('[data-lens]');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('t');
+  expect((await page.url()).includes('/plate/containers') && (await page.getAttribute('html', 'data-theme')) === 'obsidian', 'keys in the lens menu act on the page');
+  await visit(page, '/trace/verify/0');
+  await page.focus('a.chip[href="#/trace/key"]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.activeElement.getAttribute('href') === '#/trace/key'), 'focus is lost after choosing a chip');
   await page.close();
 }
 await browser.close();
