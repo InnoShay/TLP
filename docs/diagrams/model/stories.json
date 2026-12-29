@@ -15,7 +15,7 @@
        "person.reader"
       ],
       "caption": "Someone reads a confident sentence and cannot tell whether it is true.",
-      "notes": "Open on the reader.",
+      "notes": "Open with the reader, not the software. A sentence on a web page sounds certain, and the reader has no quick way to tell how well it is supported. Everything that follows answers that one moment. Let it sit before moving on.",
       "packets": []
      },
      {
@@ -25,7 +25,7 @@
        "app.api"
       ],
       "caption": "They highlight it. Credify searches, weighs what it finds, and returns a score.",
-      "notes": "The heartbeat in one line.",
+      "notes": "The answer to that moment is one gesture. The reader highlights the sentence and asks. The extension sends the text to the API, which searches, weighs what it finds, and returns a number with a label and the sources behind it.",
       "packets": [
        {
         "edge": "person.reader->app.extension",
@@ -53,7 +53,7 @@
        "x.nlu"
       ],
       "caption": "Around the API stand search engines, a language model and IBM services.",
-      "notes": "",
+      "notes": "Widen the frame. The API does not hold facts of its own. It asks search services what they can find, asks Gemini to read the excerpts, and uses IBM services for sign-in, speech and language.",
       "packets": []
      }
     ]
@@ -71,7 +71,7 @@
        "app.site"
       ],
       "caption": "Readers use the extension. Developers use Studio. The site explains both.",
-      "notes": "",
+      "notes": "Three front doors lead to one engine. The extension is for readers. Studio is for developers who want to try claims and manage keys. The marketing site explains the product and hands developers on to Studio; it takes no claims itself.",
       "packets": []
      },
      {
@@ -82,7 +82,7 @@
        "store.cache"
       ],
       "caption": "One API does the work, with a database and a one-hour cache behind it.",
-      "notes": "",
+      "notes": "Behind the doors there is one FastAPI service. It writes each scored claim to a SQLite database, and keeps the whole response in a cache for an hour, in Redis when configured and in memory otherwise. Cloudant, when set up, receives an extra copy.",
       "packets": []
      },
      {
@@ -91,7 +91,7 @@
        "api.router.verify"
       ],
       "caption": "One router conducts the run, calling each collaborator in turn.",
-      "notes": "",
+      "notes": "Open the engine. A single router runs the check from start to finish, calling one collaborator after another: the cache, the claim extractor, the search, the judge and the scorer. Nothing runs in the background and nothing is queued, so the reader waits.",
       "packets": []
      }
     ]
@@ -108,7 +108,7 @@
        "ext.result"
       ],
       "caption": "A reader sees the sentence held, then a score, a label and a confidence.",
-      "notes": "",
+      "notes": "This is what a reader meets first. The held sentence appears in a small tooltip while the check runs. Then the tooltip turns into a score, a label such as Verified or Uncertain, and a separate confidence figure. The values drawn here are examples.",
       "packets": []
      },
      {
@@ -117,7 +117,7 @@
        "ext.sidebar"
       ],
       "caption": "View Details opens one card per source, with its stance and link.",
-      "notes": "",
+      "notes": "A score alone would ask for trust. View Details opens a panel with one card for each source, saying what kind of source it is, whether it supports or contradicts the sentence, and linking to it, so the reader can check for themselves.",
       "packets": []
      },
      {
@@ -127,7 +127,7 @@
        "x.appid"
       ],
       "caption": "A developer signs in through IBM App ID and receives a week-long token.",
-      "notes": "",
+      "notes": "Now the developer. They sign in through IBM App ID, which proves who they are. The API then issues its own token, valid for seven days, and Studio keeps it in the browser. From that point Studio talks only to our API.",
       "packets": []
      },
      {
@@ -136,7 +136,7 @@
        "table.api_keys"
       ],
       "caption": "They make a key. Claims checked with it are logged with their latency.",
-      "notes": "",
+      "notes": "With a key, a developer can call the check from their own code. Each answered request is logged with the score and latency, which is where per-key usage comes from. A key can be replaced without losing its history, or deleted together with it.",
       "packets": []
      }
     ]
@@ -153,7 +153,7 @@
        "api.router.verify"
       ],
       "caption": "The extension sends the sentence and the page address.",
-      "notes": "",
+      "notes": "Slow down here; this is the product. The request leaves the extension with the sentence and the address of the page. Watch each participant light in turn. There are nine steps on the plate, and every one happens while the reader waits.",
       "packets": [
        {
         "edge": "ext.background->api.router.verify",
@@ -168,7 +168,7 @@
        "api.router.verify"
       ],
       "caption": "Asked before within the hour? The stored answer returns at once.",
-      "notes": "",
+      "notes": "First the router looks for an identical sentence checked within the past hour. The match is exact, after trimming and lower-casing, so a rephrased sentence counts as new. A hit returns the stored answer without searching or calling the model again.",
       "packets": [
        {
         "edge": "api.router.verify->svc.cache",
@@ -183,7 +183,7 @@
        "svc.extractor"
       ],
       "caption": "Gemini splits the text into claims. Only the first is checked.",
-      "notes": "State this limit plainly.",
+      "notes": "Gemini separates the text into factual or statistical claims and drops opinions and predictions. Then comes the important limit: only the first claim is searched and scored. A paragraph with three claims gets a verdict about one of them.",
       "packets": [
        {
         "edge": "api.router.verify->svc.extractor",
@@ -198,7 +198,7 @@
        "svc.aggregator"
       ],
       "caption": "DuckDuckGo is searched first, then Wikipedia and Google Fact Check together.",
-      "notes": "",
+      "notes": "DuckDuckGo goes first, using the first eight words of the claim. Wikipedia and Google Fact Check are searched together afterwards. A source that fails simply contributes nothing, and the run continues with whatever the others returned.",
       "packets": [
        {
         "edge": "api.router.verify->svc.aggregator",
@@ -213,7 +213,7 @@
        "svc.analyzer"
       ],
       "caption": "Each excerpt is judged: supports, contradicts or neutral, with a relevance.",
-      "notes": "",
+      "notes": "Each excerpt is judged separately, one call at a time: does it support the claim, contradict it, or neither, and how relevant is it. If Gemini cannot be reached, a simpler rule based on shared words and denial words takes its place.",
       "packets": [
        {
         "edge": "api.router.verify->svc.analyzer",
@@ -228,7 +228,7 @@
        "svc.consensus"
       ],
       "caption": "A government page counts 0.95. An ordinary web page counts 0.30.",
-      "notes": "",
+      "notes": "Not every source counts the same. A government page weighs 0.95, a journal 0.90, a fact check 0.85, a news agency 0.80, Wikipedia 0.70 and any other page 0.30. The kind is decided mostly from the address, so these numbers shape every verdict.",
       "packets": [],
       "mark": [
        "r.w0",
@@ -241,7 +241,7 @@
        "svc.consensus"
       ],
       "caption": "Weighted stances are averaged, capped by source quality, then multiplied by 0.98.",
-      "notes": "",
+      "notes": "Here is the arithmetic. Support counts one, neutral a half, contradiction nothing, each multiplied by weight and relevance and then averaged. If anything supports the claim the result is capped by source quality, and finally it is multiplied by 0.98. The label follows fixed bands.",
       "packets": [],
       "mark": [
        "avg",
@@ -255,7 +255,7 @@
        "store.sqlite"
       ],
       "caption": "The verdict is stored, cached, and drawn on the reader's page.",
-      "notes": "",
+      "notes": "The verdict is written down: claim, score and each piece of evidence. The response is cached for an hour, and a copy goes to Cloudant when that is configured. Then the reader's tooltip changes from waiting to answered. That is the whole heartbeat.",
       "packets": [
        {
         "edge": "api.router.verify->store.sqlite",
@@ -279,7 +279,7 @@
        "table.evidence"
       ],
       "caption": "Each scored claim keeps its verdict and every weighed source.",
-      "notes": "",
+      "notes": "What remains afterwards? A claim, its verdict, and every source that was weighed, linked one to many. Developers, keys and request logs have their own tables. The same sentence is searched and weighed afresh after the cache hour.",
       "packets": []
      },
      {
@@ -294,7 +294,7 @@
        "x.factcheck"
       ],
       "caption": "The selected words leave the browser and reach outside search and model services.",
-      "notes": "",
+      "notes": "Follow the sentence itself. It leaves the browser, reaches the API, and from there all of it goes to a language model, and parts to search services run by others. Anyone presenting this should say plainly that selected text leaves the product's own systems.",
       "packets": []
      },
      {
@@ -304,7 +304,7 @@
        "store.sqlite"
       ],
       "caption": "The cache forgets an answer after an hour.",
-      "notes": "",
+      "notes": "Different copies live for different lengths of time. The cache forgets after an hour. The database keeps records as long as its file exists. The browser holds the last selection, page address, title and result, each replaced the next time.",
       "packets": []
      }
     ]
@@ -320,7 +320,7 @@
        "svc.analyzer"
       ],
       "caption": "If Gemini fails, shared words decide the stance.",
-      "notes": "The fallback lives in the stance analyser.",
+      "notes": "The number is only as good as the reading. When the model is unavailable, matching words stand in for judgment. So the score describes the sources found and how they were read; it is not a ruling on truth.",
       "packets": []
      },
      {
@@ -330,7 +330,7 @@
        "site.docs"
       ],
       "caption": "Some things the site shows are not in the code: live uptime, signatures, batch.",
-      "notes": "",
+      "notes": "Be candid about the gap between the site and the code. Some things the pages show are fixed text or not built. Presenting them as working would cost more trust than saying they are still ahead.",
       "packets": [],
       "mark": [
        "r.signed"
@@ -351,7 +351,7 @@
        "x.factcheck"
       ],
       "caption": "A silent source contributes nothing. With none, the answer is Not Verifiable.",
-      "notes": "",
+      "notes": "Now break something. Take away one search service and the others still answer. Take away all evidence and the API answers Not Verifiable rather than guessing, though the popup labels it Uncertain. Speech and sign-in are different: without them those requests return an error.",
       "packets": []
      },
      {
@@ -360,7 +360,7 @@
        "store.sqlite"
       ],
       "caption": "A failed save is logged, and the reader still gets an answer.",
-      "notes": "",
+      "notes": "Suppose the database cannot save. The error is logged, the transaction is rolled back, and the reader still receives the answer. It is cached and returned as usual, so the loss is in the record, not in the reply.",
       "packets": []
      }
     ]
@@ -380,14 +380,14 @@
        "app.studio"
       ],
       "caption": "Render runs the API. Vercel serves the site and Studio.",
-      "notes": "",
+      "notes": "Two hosts carry the product. Render runs the API and Vercel serves the site with Studio. The extension is not deployed by a host: the site offers it as a zip that people unpack and load in developer mode.",
       "packets": []
      },
      {
       "view": "release",
       "focus": [],
       "caption": "No tests or CI workflow check a change before it goes live.",
-      "notes": "",
+      "notes": "A change goes from the main branch to the hosts. That redeploy on merge is assumed rather than stated in the repository, and there is no workflow that checks the change on the way.",
       "packets": [],
       "mark": [
        "commit"
@@ -399,7 +399,7 @@
        "app.api"
       ],
       "caption": "There are no automated tests. The test files call real services by hand.",
-      "notes": "",
+      "notes": "There are no automated tests. The files named like tests call real services by hand. Anyone changing the scoring rules should plan to check the arithmetic themselves.",
       "packets": []
      }
     ]
@@ -413,7 +413,7 @@
       "view": "claims",
       "focus": [],
       "caption": "Cross-model synthesis, reputation oracles, hosted nodes and media analysis are future work.",
-      "notes": "",
+      "notes": "The roadmap speaks of several models checking each other, reputation oracles, outside nodes and media analysis. None of it is in the code today, so describe it as intention.",
       "packets": [],
       "mark": [
        "r.future"
@@ -427,7 +427,7 @@
        "app.api"
       ],
       "caption": "Today: highlight, search, weigh, answer. One claim per request.",
-      "notes": "",
+      "notes": "Close where you began. Today a reader highlights a sentence, the product searches, weighs what it finds and answers, one claim at a time, with its sources shown. Ask which of those parts your listener would want to question first.",
       "packets": []
      }
     ]

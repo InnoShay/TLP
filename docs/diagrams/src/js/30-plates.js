@@ -91,6 +91,20 @@ DRAW.table = (svg, p) => {
   });
 };
 
+DRAW.retention = (svg, p) => {
+  DRAW.table(svg, p);
+  const x0 = 330, full = 700, top = 500;
+  text(svg, 60, top, 'After a check · not to scale', 'caps');
+  p.spans.forEach(([, label, part, end], i) => {
+    const y = top + 50 + i * 48, x1 = x0 + full * part;
+    text(svg, 60, y + 6, label, 'name');
+    el('line', { x1: x0, y1: y, x2: x1, y2: y, style: 'stroke:var(--accent);stroke-width:4' }, svg);
+    if (part < 1) el('line', { x1, y1: y - 10, x2: x1, y2: y + 10, style: 'stroke:var(--accent);stroke-width:2' }, svg);
+    else el('path', { d: `M${x1} ${y - 8}l14 8l-14 8z`, style: 'fill:var(--accent)' }, svg);
+    text(svg, x1 + 28, y + 6, end, 'sub');
+  });
+};
+
 /* The extension's tooltip, side panel and popup, redrawn as simplified line drawings. Example values are labelled. */
 const CLAIM = '“The moon orbits the Earth every 27 days.”';
 function frame(svg, id, x, y, w, ht, title, close = true, cls = '') {

@@ -8,6 +8,9 @@ const domain = graph([
   n('table.claims', 60, 250, 340, 220, { sub: 'text\nsubject, predicate, object\ntemporal\nsource address' }),
   n('table.verifications', 550, 250, 340, 220, { sub: 'truth score\nclassification\nconfidence\noriginal text' }),
   n('table.evidence', 1040, 250, 340, 220, { sub: 'source and its kind\nexcerpt and address\nstance, relevance, weight' }),
+  note('labels', 550, 540, 340, 110, 'Classification', 'Verified, Likely True, Uncertain, Likely False, False. Not Verifiable is returned but never saved'),
+  note('stances', 1040, 540, 340, 90, 'Stance', 'supports, contradicts or neutral'),
+  note('kinds', 1040, 80, 340, 110, 'Kind of source', 'government, journal, fact check, news, Wikipedia, web'),
 ], [
   ['table.claims', 'table.verifications', '1 to many', 'rel', { sides: 'rl', at: [475, 360] }],
   ['table.verifications', 'table.evidence', '1 to many', 'rel', { sides: 'rl', at: [965, 360] }],

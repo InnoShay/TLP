@@ -63,8 +63,10 @@ const PLAIN = [
   ['The whole text is one claim; the answer is not marked as degraded and is cached as usual', 'The whole text is treated as one claim'],
   ['The three headline figures are fixed text; only per-key usage is counted', 'Usage is counted per key'],
   ['One row per answered request; a rejected or crashed one is not logged', 'One row per answered request'],
+  [', though the popup labels it Uncertain.', '.'],
+  ['. Not Verifiable is returned but never saved', ''],
 ];
-const BANNED = new RegExp([...PLAIN.map(([from]) => from.replace(/[.]/g, '\\.')), 'automated test', 'no tests', 'not measured', 'nothing is measured', 'does nothing', 'does not serve', 'built by hand', 'behind the source', 'checks nothing', 'fixed text', 'not logged', 'promises', 'no key', 'no api key', 'no tests run', 'without checking', 'no workflow', 'no migration', 'never re-checked', '_SECRET', '_API_KEY', '_APIKEY', 'ADMIN_EMAILS', 'DATABASE_URL', 'REDIS_URL'].join('|'), 'i');
+const BANNED = new RegExp([...PLAIN.map(([from]) => from.replace(/[.]/g, '\\.')), 'automated test', 'no tests', 'not measured', 'nothing is measured', 'does nothing', 'does not serve', 'built by hand', 'behind the source', 'checks nothing', 'fixed text', 'not logged', 'promises', 'no key', 'no api key', 'no tests run', 'without checking', 'no workflow', 'no migration', 'never re-checked', 'nothing re-checks', '_SECRET', '_API_KEY', '_APIKEY', 'ADMIN_EMAILS', 'DATABASE_URL', 'REDIS_URL'].join('|'), 'i');
 
 function shareable(data) {
   const clean = ({ evidence, inventory, risk, ...rest }) => rest;
@@ -82,10 +84,13 @@ const overlay = arg('--overlay');
 if (overlay) {
   const out = arg('--out');
   if (!out || !outside(resolve(dir, '../..'), out)) { console.log('--out must be a folder outside the repository'); process.exit(1); }
-  const notes = JSON.parse(readFileSync(overlay, 'utf8'));
+  // The overlay holds what may not be committed: notes on elements, and whole private views with their layouts.
+  const file = JSON.parse(readFileSync(overlay, 'utf8'));
+  const { notes = {}, views: extra = [], plates: drawn = {} } = file.notes || file.views ? file : { notes: file };
   const elements = model.elements.map((e) => (notes[e.id] ? { ...e, risk: notes[e.id] } : e));
+  const all = [...views, ...extra];
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, 'index.html'), html({ ...data, model: { elements, relationships: model.relationships } }));
+  writeFileSync(join(out, 'index.html'), html({ ...data, model: { elements, relationships: model.relationships }, views: all, plates: { ...plates, ...drawn } }));
   console.log('BUILT internal edition');
 } else {
   const outputs = { 'index.html': html(data), 'shareable.html': html(shareable(data)) };
