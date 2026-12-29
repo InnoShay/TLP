@@ -7,4 +7,4 @@
 cd docs/diagrams && npm ci && npm run build && npm run check && npm test
 ```
 
-After re-reading the facts a changed file supports, run `node scripts/check.mjs --verify-evidence`.
+After re-reading the facts a changed file supports, run `node scripts/check.mjs --verify-evidence`, then `npm run build`.

@@ -9,7 +9,7 @@
 
 - M4: all 29 plates and 9 stories.
 
-- M5: lenses, impact, trace, set pieces, gallery, handbook, filmstrips, SVG and PNG export, text outline, a shareable edition without open-risk plates or internal names.
+- M5 (merged): lenses, impact, trace, set pieces, gallery, handbook, filmstrips, SVG and PNG export, text outline, a shareable edition without open-risk plates or internal names.
 
 ## Using it
 - Open `docs/diagrams/index.html` and choose "Begin the tour". Build and test: see README.md.
@@ -17,14 +17,14 @@
 ## Not yet passed
 - The blind-reader test (brief section 8, at least 14 of 15). Five rounds with new questions each time were answered fully 8, 8, 8, 11 and 9 times of 15. Missing facts were added after rounds one to four. On 2026-12-29 the owner chose to merge M5 without it; the test remains unpassed.
 
+## Completion pass (M6)
+- Added: exports with title and legend, pinch zoom, a separate speaker window, speaker notes for the grand tour, value lists on the types plate, retention spans on the lifecycle plate, a readable narrow-window map, the upkeep rule in CLAUDE.md and a launch entry. The internal build can now add private plates from outside the repository.
+
 ## Not yet built
-- Table plates have no drawings; the journey and score plates need their drawings.
-- The tour has no camera shots and runs well under ten minutes.
-- Speaker notes sit over the presented screen; there is no separate speaker window.
+- The tour has no close-up camera shots; a trial cropped labels and was dropped.
+- Some plates are ruled tables by choice, with no further drawing.
 - Set-piece data (traces, example weights, time-lapse dates, lenses) lives in `src/js/70-modes.js`, not in the model, so the stale check does not watch it.
-- On narrow screens, map labels can collide.
-- Exported images carry the plate only, without its title or legend.
-- The MP4 recorder (`scripts/record.mjs`) has not been run.
+- No first-load monogram, theme wash or sound.
 
 ## Decisions
 - Atlas files live only under `docs/diagrams/`, kept out of product builds.

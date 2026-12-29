@@ -279,7 +279,7 @@
        "table.evidence"
       ],
       "caption": "Each scored claim keeps its verdict and every weighed source.",
-      "notes": "What remains afterwards? A claim, its verdict, and every source that was weighed, linked one to many. Developers, keys and request logs have their own tables. Nothing re-checks a stored verdict later; the same sentence is simply checked again after the cache hour.",
+      "notes": "What remains afterwards? A claim, its verdict, and every source that was weighed, linked one to many. Developers, keys and request logs have their own tables. The same sentence is searched and weighed afresh after the cache hour.",
       "packets": []
      },
      {
@@ -294,7 +294,7 @@
        "x.factcheck"
       ],
       "caption": "The selected words leave the browser and reach outside search and model services.",
-      "notes": "Follow the sentence itself. It leaves the browser, reaches the API, and from there parts of it travel to a language model and search services run by others. Anyone presenting this should say plainly that selected text leaves the product's own systems.",
+      "notes": "Follow the sentence itself. It leaves the browser, reaches the API, and from there all of it goes to a language model, and parts to search services run by others. Anyone presenting this should say plainly that selected text leaves the product's own systems.",
       "packets": []
      },
      {
@@ -304,7 +304,7 @@
        "store.sqlite"
       ],
       "caption": "The cache forgets an answer after an hour.",
-      "notes": "Different copies live for different lengths of time. The cache forgets after an hour. The database keeps records as long as its file exists. The browser holds only the last selection and result, replaced the next time.",
+      "notes": "Different copies live for different lengths of time. The cache forgets after an hour. The database keeps records as long as its file exists. The browser holds the last selection, page address, title and result, each replaced the next time.",
       "packets": []
      }
     ]
@@ -351,7 +351,7 @@
        "x.factcheck"
       ],
       "caption": "A silent source contributes nothing. With none, the answer is Not Verifiable.",
-      "notes": "Now break something. Take away one search service and the others still answer. Take away all evidence and the product says Not Verifiable rather than guessing. Speech and sign-in are different: without them those requests return an error.",
+      "notes": "Now break something. Take away one search service and the others still answer. Take away all evidence and the API answers Not Verifiable rather than guessing, though the popup labels it Uncertain. Speech and sign-in are different: without them those requests return an error.",
       "packets": []
      },
      {

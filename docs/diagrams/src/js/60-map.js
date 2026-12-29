@@ -83,7 +83,11 @@ function showMap(r) {
   const apply = () => {
     const [bw, bh] = size(), [cx, cy, w] = cam, ht = w * bh / bw, k = bw / w;
     // Far names stay readable but never wider than their box; far arrowheads keep their direction visible.
-    $$('.t-far', svg).forEach((t) => { t.style.fontSize = `${Math.max(11.2 / k, Math.min(14 / k, (t.dataset.w - 24) / (t.textContent.length * 0.56)))}px`; });
+    $$('.t-far', svg).forEach((t) => {
+      t.style.fontSize = `${Math.max(11.2 / k, Math.min(14 / k, (t.dataset.w - 24) / (t.textContent.length * 0.56)))}px`;
+      // A narrow window has no room for every name: keep the engine and the district names, and name the rest on zooming in.
+      t.style.display = bw < 700 && k < 0.2 && t.textContent !== nameOf(E.get('app.api')) ? 'none' : '';
+    });
     $$('.lv-far-routes .head', svg).forEach((a) => { a.dataset.base ||= a.getAttribute('transform'); a.setAttribute('transform', `${a.dataset.base} scale(${Math.max(1, 0.75 / k)})`); });
     const inside = k >= 0.52 && MAP.districts.find((z) => cx > z.x && cx < z.x + z.w && cy > z.y && cy < z.y + z.h && z.w * k > bw * 0.5 && z.x < cx - w / 2);
     $('#here').textContent = inside ? inside.label : '';
