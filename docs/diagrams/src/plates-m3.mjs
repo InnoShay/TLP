@@ -149,8 +149,11 @@ const lifecycle = table(
     row('store.cloudant', 'Cloudant, if set up', 'A copy of each scored result', 'Kept', 'Nothing in the code'),
     row('store.browser', 'Browser storage', 'Last selection, page address, title and result', 'Until replaced', 'The popup, when it opens'),
   ],
-  { rowH: 100, y: 120 },
+  { rowH: 90, y: 40 },
 );
+lifecycle.type = 'retention';
+// How long each copy lasts, drawn as spans on one line of time; the lengths are schematic.
+lifecycle.spans = [['store.cache', 'Result cache', 0.22, 'gone after one hour'], ['store.sqlite', 'SQLite database', 1, 'until its file is lost'], ['store.cloudant', 'Cloudant copy', 1, 'kept'], ['store.browser', 'Browser storage', 0.55, 'until replaced']];
 
 const quality = table(
   [{ w: 300, label: 'Part' }, { w: 250, label: 'Automated tests' }, { w: 710, label: 'What exists instead' }],
