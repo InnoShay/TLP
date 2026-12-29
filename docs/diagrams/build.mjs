@@ -82,10 +82,13 @@ const overlay = arg('--overlay');
 if (overlay) {
   const out = arg('--out');
   if (!out || !outside(resolve(dir, '../..'), out)) { console.log('--out must be a folder outside the repository'); process.exit(1); }
-  const notes = JSON.parse(readFileSync(overlay, 'utf8'));
+  // The overlay holds what may not be committed: notes on elements, and whole private views with their layouts.
+  const file = JSON.parse(readFileSync(overlay, 'utf8'));
+  const { notes = {}, views: extra = [], plates: drawn = {} } = file.notes || file.views ? file : { notes: file };
   const elements = model.elements.map((e) => (notes[e.id] ? { ...e, risk: notes[e.id] } : e));
+  const all = [...views, ...extra];
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, 'index.html'), html({ ...data, model: { elements, relationships: model.relationships } }));
+  writeFileSync(join(out, 'index.html'), html({ ...data, model: { elements, relationships: model.relationships }, views: all, plates: { ...plates, ...drawn } }));
   console.log('BUILT internal edition');
 } else {
   const outputs = { 'index.html': html(data), 'shareable.html': html(shareable(data)) };
